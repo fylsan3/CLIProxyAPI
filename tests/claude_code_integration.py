@@ -31,7 +31,7 @@ class Registry:
   if slug not in ('a','b'):raise ValueError('unknown_account')
   return {'owner':slug.upper(),'slug':slug,'provider':'mock-claude'}
 class FixtureBroker:
- def __init__(self,containers):self.registry=Registry();self.gate=MaintenanceGate();self.containers=containers
+ def __init__(self,containers,folder):self.folder=folder;self.registry=Registry();self.gate=MaintenanceGate();self.containers=containers
  def inspect(self,owner):return json.loads(docker('inspect',self.containers[owner]))[0]
  def admin(self,op,body,connection=None):
   if op=='ui-action':return action(self,body)
@@ -41,7 +41,7 @@ class FixtureBroker:
 class Unix(socketserver.ThreadingMixIn,socketserver.UnixStreamServer):daemon_threads=True
 
 def main():
- suffix=uuid.uuid4().hex[:8];image='cpa-claude-fixture:'+suffix;containers={};volumes=[];central=None;server=None;report={'real_accounts_used':False,'production_changed':False,'cases':{}}
+ suffix=uuid.uuid4().hex[:8];image='cpa-claude-fixture:'+suffix;containers={};volumes=[];central=None;server=None;controller=None;report={'real_accounts_used':False,'production_changed':False,'cases':{}}
  manifest=json.loads((OUT/'manifest.json').read_text())
  report['image_id']=manifest['image_id'];report['claude_version']=manifest['claude']['version']
  cert=OUT/'test-ca.crt';certkey=OUT/'test-ca.key'
@@ -60,7 +60,7 @@ def main():
     for cap in ('SETUID','SETGID','CHOWN','FOWNER','DAC_OVERRIDE','KILL'):args+=['--cap-add',cap]
     args+=['--tmpfs','/tmp:rw,exec,mode=1777,size=128m','--tmpfs','/run/network:rw,size=1m','--mount','type=volume,source='+volume+',target=/state','-e','FIXTURE_OWNER='+owner,'-e','CPA_PROVIDER=mock-claude','--entrypoint','python3',image,'-B','/bench/fixture.py']
     containers[owner]=docker(*args)
-   broker=FixtureBroker(containers)
+   broker=FixtureBroker(containers,state)
    for slug in ('a','b'):wait(lambda:command(broker,slug,'status',{})[0]==200)
    def cli_pids(slug):
     script="import os,json;from pathlib import Path;found=[]\nfor p in Path('/proc').glob('[0-9]*/exe'):\n try:\n  if os.readlink(p)=='/opt/claude-code/claude':found.append(int(p.parent.name))\n except OSError:pass\nprint(json.dumps(found))"
@@ -74,8 +74,19 @@ def main():
    if not os.environ.get('CPA_ASYNC_TEST_ONLY'):
     unit=docker('exec','--user','1001:1001',containers['A'],'python3','-B','/bench/lifecycle_test.py')
     (OUT/'lifecycle-unit-test.log').write_text(unit)
-    report['cases']['eight_injected_lifecycle_fault_checks']=True
-   server=Unix(str(sock),Handler);server.broker=broker;threading.Thread(target=server.serve_forever,daemon=True).start()
+    report['cases']['worker_lifecycle_and_durable_receipt_checks']=True
+   def restart_controller():
+    nonlocal controller
+    if controller and controller.poll() is None:controller.kill();controller.wait(timeout=10)
+    bindings=state/'fixture-bindings.json';bindings.write_text(json.dumps(containers))
+    controller=subprocess.Popen([sys.executable,'-B',str(ROOT/'tests/claude_controller_fixture.py'),str(state),str(sock),str(bindings)],stdout=(OUT/'persistence-controller.log').open('ab'),stderr=subprocess.STDOUT)
+    def ready():
+     if controller.poll() is not None:raise RuntimeError('fixture controller failed; inspect persistence-controller.log')
+     return (state/'controller-ready').exists() and (state/'controller-ready').read_text()==str(controller.pid)
+    wait(ready)
+   if os.environ.get('CPA_PERSISTENCE_TEST_ONLY'):restart_controller()
+   else:
+    server=Unix(str(sock),Handler);server.broker=broker;threading.Thread(target=server.serve_forever,daemon=True).start()
    with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
    key='fixture-'+uuid.uuid4().hex;key2='fixture-second-'+uuid.uuid4().hex;cfg={'host':'127.0.0.1','port':port,'auth-dir':str(state/'auth'),'api-keys':[key,key2],'remote-management':{'secret-key':key},'request-log':False}
    (state/'auth').mkdir();config=state/'config.json';config.write_text(json.dumps(cfg))
@@ -83,6 +94,10 @@ def main():
    central=subprocess.Popen(['/usr/bin/sandbox-exec','-p',mac_profile([sock],[],docker_socket(),inbound_port=port),str(OUT/'central-darwin'),'-config',str(config),'-local-model'],env=env,cwd=state,stdout=(OUT/'central-test.log').open('wb'),stderr=subprocess.STDOUT)
    wait(lambda:request_http(port,'/healthz')[0]==200)
    payload={'account':'a','prompt':'Please only reply OK','model':'claude-sonnet-4-6'}
+   if os.environ.get('CPA_PERSISTENCE_TEST_ONLY'):
+    from claude_persistence_integration import run
+    run(containers,port,key,key2,report,docker,wait,cli_pids,idle,state,restart_controller,lambda:controller)
+    return
    if os.environ.get('CPA_ASYNC_TEST_ONLY'):
     from claude_async_integration import run
     run(broker,containers,port,key,key2,report,docker,wait,cli_pids,idle,request_http)
@@ -154,7 +169,7 @@ def main():
    docker('exec','--user','1001:1001',containers['A'],'python3','-c',"from pathlib import Path;Path('/state/claude-code/home/test-marker').write_text('A')")
    code,interrupted=command(broker,'a','job-start',{'prompt':'restart while running','model':'claude-sonnet-4-6'});assert code==200
    wait(lambda:cli_pids('a'));docker('restart',containers['A']);wait(lambda:command(broker,'a','status',{})[0]==200)
-   assert idle('a') and command(broker,'a','job-read',{'id':interrupted['id']})[1]['error']=='job_not_found'
+   assert idle('a') and command(broker,'a','job-read',{'id':interrupted['id']})[1]['state']=='interrupted'
    assert docker('exec',containers['A'],'sha256sum','/state/native-auth.json')==auth_hash
    assert docker('exec',containers['A'],'python3','-c',"from pathlib import Path;print(Path('/tmp/auth-observations.jsonl').exists())")=='False'
    code,data=request_http(port,'/v1/claude-code/messages',payload,key)
@@ -179,6 +194,8 @@ def main():
    report['passed']=True
    report['container_security_policy']='security/seccomp.json'
   finally:
+   if controller and controller.poll() is None:controller.terminate();controller.wait(timeout=60)
+   if server and hasattr(server.broker,'claude_tasks'):server.broker.claude_tasks.close()
    if central and central.poll() is None:central.terminate();central.wait(timeout=10)
    if server:server.shutdown();server.server_close()
    for c in containers.values():
@@ -192,5 +209,5 @@ def main():
    docker('image','rm',image)
    certkey.unlink(missing_ok=True);cert.unlink(missing_ok=True)
    (OUT/'ui-test-input.json').unlink(missing_ok=True)
-   (OUT/('async-test-report.json' if os.environ.get('CPA_ASYNC_TEST_ONLY') else 'test-report.json')).write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+   (OUT/('persistence-test-report.json' if os.environ.get('CPA_PERSISTENCE_TEST_ONLY') else 'async-test-report.json' if os.environ.get('CPA_ASYNC_TEST_ONLY') else 'test-report.json')).write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

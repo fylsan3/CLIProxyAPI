@@ -24,6 +24,7 @@ class Mock(http.server.BaseHTTPRequestHandler):
   current=json.loads(Path('/state/native-auth.json').read_text())
   matches=self.headers.get('Authorization')=='Bearer '+current['token']['access_token']
   with Path('/tmp/auth-observations.jsonl').open('a') as events:events.write(json.dumps({'path':self.path.split('?')[0],'authorization_matches_go':matches,'revision':current['revision']})+'\n')
+  with Path('/state/mock-model-events.jsonl').open('a') as events:events.write(json.dumps({'path':self.path.split('?')[0],'revision':current['revision']})+'\n')
   if not matches:
    raw=b'{"error":{"type":"authentication_error","message":"fixture token mismatch"}}';self.send_response(401);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
   text='OK';model=b.get('model','claude-sonnet-4-6')

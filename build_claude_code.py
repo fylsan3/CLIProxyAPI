@@ -22,8 +22,8 @@ def build_claude_code(binary,runtime_base):
     run([os.sys.executable,'-B',str(ROOT/'build_page.py')])
     cli=docker_cli();run(cli+['image','inspect',runtime_base])
     image='cpa-claude-code:2.1.331-candidate'
-    files={'claude':binary,'claude_code.py':ROOT/'image/claude_code.py','claude_shared_auth.py':ROOT/'image/claude_shared_auth.py','claude_open_browser.py':ROOT/'image/claude_open_browser.py','entry.py':ROOT/'image/entry.py','browser_worker.py':ROOT/'image/browser_worker.py'}
-    dockerfile='FROM '+runtime_base+'\nCOPY claude /opt/claude-code/claude\nCOPY claude_code.py claude_shared_auth.py claude_open_browser.py entry.py /opt/native/\nCOPY browser_worker.py /opt/sample/worker.py\n'
+    files={'claude':binary,'claude_task_store.py':ROOT/'claude_task_store.py','claude_code.py':ROOT/'image/claude_code.py','claude_shared_auth.py':ROOT/'image/claude_shared_auth.py','claude_open_browser.py':ROOT/'image/claude_open_browser.py','entry.py':ROOT/'image/entry.py','browser_worker.py':ROOT/'image/browser_worker.py'}
+    dockerfile='FROM '+runtime_base+'\nCOPY claude /opt/claude-code/claude\nCOPY claude_task_store.py claude_code.py claude_shared_auth.py claude_open_browser.py entry.py /opt/native/\nCOPY browser_worker.py /opt/sample/worker.py\n'
     with (out/'docker-build.log').open('wb') as log:
         p=subprocess.Popen(cli+['build','--network','none','--pull=false','-t',image,'-'],stdin=subprocess.PIPE,stdout=log,stderr=log)
         with tarfile.open(fileobj=p.stdin,mode='w|') as tar:

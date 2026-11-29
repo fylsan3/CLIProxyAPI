@@ -3,6 +3,7 @@ import os,sys,tempfile,time,threading,unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,'/opt/native')
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'image'))
 import claude_code as cli
@@ -65,8 +66,22 @@ class Lifecycle(unittest.TestCase):
  def test_terminal_close_cleanup_and_shutdown(self):
   self.code('import time\ntime.sleep(90)\n')
   t=self.service.start_terminal({});self.assertTrue(self.service.terminal_running());self.service.dispatch({'op':'terminal-stop','id':t['id']});self.assertFalse(self.service.terminal_running());self.assertFalse(cli.group_alive(self.service.terminal['process'].pid))
-  j=self.start();self.wait(lambda:self.service.jobs[j]['process'] is not None);self.service.close();self.assertEqual(self.service.jobs[j]['state'],'cancelled')
+  j=self.start();self.wait(lambda:self.service.jobs[j]['process'] is not None);self.service.close();self.assertEqual(self.service.jobs[j]['state'],'interrupted')
   with self.assertRaises(ValueError):self.start()
+ def test_completed_receipt_survives_service_restart_without_duplicate_start(self):
+  self.code('import json,sys\nsys.stdin.read()\nprint(json.dumps({"type":"result","result":"OK"}))\n')
+  j=self.start();self.finished(j);self.service.close();self.service=cli.Service()
+  value=self.service.dispatch({'op':'job-read','id':j});self.assertTrue(value['cleanup_complete']);self.assertEqual(value['result']['result'],'OK')
+  with patch.object(cli.subprocess,'Popen') as popen:
+   self.assertEqual(self.service.start_job({'prompt':'must not run','id':j})['id'],j);popen.assert_not_called()
+ def test_uncertain_receipt_blocks_same_incarnation_but_new_container_proves_stop(self):
+  ident='a'*32;epoch=self.service.epoch
+  self.service.journal.save(ident,{'id':ident,'owner':os.environ.get('FIXTURE_OWNER'),'epoch':epoch,'state':'running','cleanup_complete':False})
+  self.service.close();self.service=cli.Service()
+  self.assertTrue(self.service.busy());self.assertFalse(self.service.dispatch({'op':'job-read','id':ident})['cleanup_complete'])
+  saved=self.service.journal.get(ident);saved['epoch']='previous-container';self.service.journal.save(ident,saved)
+  self.service.close();self.service=cli.Service()
+  v=self.service.dispatch({'op':'job-read','id':ident});self.assertEqual(v['state'],'interrupted');self.assertTrue(v['cleanup_complete']);self.assertFalse(self.service.busy())
  def test_cleanup_failure_stays_busy(self):
   self.code('import sys\nsys.exit(1)\n')
   with patch.object(cli,'terminate',side_effect=RuntimeError('fixture failure')):

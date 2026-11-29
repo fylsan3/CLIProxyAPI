@@ -56,6 +56,8 @@ class Broker:
             self.packages.commit_restore(owner)
             self.protection.recover_creation(owner)
         self.browsers.recover()
+        from claude_async import Tasks
+        self.claude_tasks=Tasks(self)
         from resource_monitor import Monitor
         try:self.resources=Monitor(self,CLI)
         except (OSError,sqlite3.Error):
@@ -467,4 +469,5 @@ if __name__=='__main__':
         try:server.serve_forever(poll_interval=.1)
         finally:broker.stopping.set()
     if panel:panel.shutdown();panel.server_close();panel_record.unlink(missing_ok=True)
+    broker.claude_tasks.close()
     broker.packages.close();broker.browsers.shutdown();args.socket.unlink(missing_ok=True);broker.protection.close();broker.lease.close()

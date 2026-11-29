@@ -3,6 +3,7 @@ import base64,collections,fcntl,http.server,json,os,pty,re,select,signal,socket,
 from pathlib import Path
 from urllib.parse import urlsplit
 from claude_shared_auth import snapshot as shared_snapshot,status as shared_status
+from claude_task_store import Store
 
 VERSION='2.1.331'
 BINARY='/opt/claude-code/claude'
@@ -90,17 +91,28 @@ class Service:
         self.lock=threading.RLock();self.jobs={};self.terminal=None;self.closing=False
         # Build verifies the pinned binary. Status/boot never executes Claude.
         self.version=VERSION+' (Claude Code)'
+        ROOT.mkdir(mode=0o700,parents=True,exist_ok=True)
+        self.journal=Store(ROOT/'jobs.sqlite')
+        self.epoch=(Path('/proc/sys/kernel/random/boot_id').read_text().strip()+':'+Path('/proc/1/stat').read_text().rsplit(')',1)[1].split()[19]) if sys.platform=='linux' else 'local-test'
+        self.unresolved=set()
+        for saved in self.journal.all():
+            if saved.get('cleanup_complete'):continue
+            if saved.get('epoch') and saved['epoch']!=self.epoch:
+                saved.update(state='interrupted',error='container_restarted',cleanup_complete=True)
+                self.journal.save(saved['id'],saved)
+            else:self.unresolved.add(saved['id'])
         if sys.platform=='linux':
             import ctypes
             if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)!=0:raise OSError('subreaper_setup_failed')
     def busy(self):
-        return any(j['state'] in ACTIVE_STATES for j in self.jobs.values())
+        return bool(self.unresolved) or any(j['state'] in ACTIVE_STATES for j in self.jobs.values())
     def terminal_running(self):
         return self.terminal and self.terminal['state'] in ACTIVE_STATES
     def lifecycle(self):
         if self.terminal_running():return self.terminal['state'],'terminal'
         for j in self.jobs.values():
             if j['state'] in ACTIVE_STATES:return j['state'],'api'
+        if self.unresolved:return 'unavailable','api'
         return 'idle',None
     def dispatch(self,v):
         op=v.get('op')
@@ -113,9 +125,21 @@ class Service:
         if op in ('job-read','job-cancel'):
             with self.lock:
                 job=self.jobs.get(v.get('id'))
-                if not job:raise ValueError('job_not_found')
-                if op=='job-cancel' and job['state'] in ACTIVE_STATES:job['cancelled']=True
-                return dict({k:job.get(k) for k in ('id','state','result','exit_code','error','credential_revision')},cleanup_complete=job['state'] not in ACTIVE_STATES,cancel_requested=job['cancelled'])
+                if not job:
+                    saved=self.journal.get(v.get('id'))
+                    if not saved:raise ValueError('job_not_found')
+                    if saved.get('owner')!=os.environ.get('FIXTURE_OWNER'):raise ValueError('job_owner_mismatch')
+                    if op=='job-cancel' and not saved.get('cleanup_complete'):
+                        saved['cancel_requested']=True;self.journal.save(saved['id'],saved)
+                    saved.pop('owner',None);saved.pop('epoch',None)
+                    if not saved.get('cleanup_complete'):
+                        saved.update(state='unavailable',error='cli_service_restarted_status_unknown',cleanup_complete=False)
+                    return saved
+                if op=='job-cancel' and job['state'] in ACTIVE_STATES:
+                    candidate=self.receipt(job);candidate['cancel_requested']=True
+                    self.journal.save(job['id'],dict(candidate,owner=os.environ.get('FIXTURE_OWNER'),epoch=self.epoch))
+                    job['cancelled']=True
+                return self.receipt(job)
         if op=='terminal-start':return self.start_terminal(v)
         if op in ('terminal-read','terminal-input','terminal-resize','terminal-stop'):
             with self.lock:
@@ -139,6 +163,10 @@ class Service:
                 data=bytes(t['output'][start:start+32768])
                 return {'id':t['id'],'state':t['state'],'data':base64.b64encode(data).decode(),'offset':offset+len(data),'base':t['base'],'exit_code':t['process'].poll() if t['done'].is_set() else None}
         raise ValueError('unsupported_operation')
+    def receipt(self,job):
+        return dict({k:job.get(k) for k in ('id','state','result','exit_code','error','credential_revision')},cleanup_complete=job['state'] not in ACTIVE_STATES,cancel_requested=job['cancelled'] and not job.get('shutdown',False))
+    def persist(self,job):
+        self.journal.save(job['id'],dict(self.receipt(job),owner=os.environ.get('FIXTURE_OWNER'),epoch=self.epoch))
     def start_job(self,v):
         prompt=v.get('prompt');model=v.get('model')
         if not isinstance(prompt,str) or not prompt.strip() or len(prompt.encode())>65536:raise ValueError('invalid_prompt')
@@ -149,10 +177,13 @@ class Service:
             requested=v.get('id')
             if requested is not None and (not isinstance(requested,str) or not re.fullmatch(r'[0-9a-f]{32}',requested)):raise ValueError('invalid_job_id')
             if requested in self.jobs:return {'id':requested,'state':self.jobs[requested]['state']}
+            saved=self.journal.get(requested) if requested else None
+            if saved:return {'id':requested,'state':saved['state'] if saved.get('cleanup_complete') else 'unavailable'}
             if self.busy() or self.terminal_running():raise ValueError('claude_busy_close_terminal_first')
             while len(self.jobs)>=8:self.jobs.pop(next(iter(self.jobs)))
             ident=requested or uuid.uuid4().hex
             job={'id':ident,'state':'starting','result':None,'exit_code':None,'error':None,'cancelled':False,'process':None,'done':threading.Event()}
+            self.persist(job)
             self.jobs[ident]=job
             threading.Thread(target=self.run_job,args=(job,prompt,model),daemon=True).start()
             return {'id':ident,'state':'starting'}
@@ -211,8 +242,11 @@ class Service:
                     for stream in (p.stdin,p.stdout,p.stderr):
                         if stream:stream.close()
             with self.lock:
-                job.update(state='cancelled' if job['cancelled'] or self.closing else outcome,result=result,error=error,exit_code=p.returncode if p else None)
-                job['done'].set()
+                candidate=dict(job,state='interrupted' if job.get('shutdown') else 'cancelled' if job['cancelled'] or self.closing else outcome,result=result,error='service_stopped' if job.get('shutdown') else error,exit_code=p.returncode if p else None)
+                try:self.persist(candidate)
+                except Exception:
+                    job['error']='job_receipt_persistence_failed';job['done'].set();return
+                job.update(candidate);job['done'].set()
     def resize(self,fd,v):
         cols,rows=v.get('cols',100),v.get('rows',30)
         if type(cols)!=int or type(rows)!=int or not 20<=cols<=300 or not 5<=rows<=100:raise ValueError('invalid_terminal_size')
@@ -264,10 +298,12 @@ class Service:
     def close(self):
         with self.lock:
             self.closing=True;jobs=list(self.jobs.values());terminal=self.terminal
-            for j in jobs:j['cancelled']=True
+            for j in jobs:
+                j['shutdown']=not j['cancelled'];j['cancelled']=True
             if terminal:terminal['stop'].set()
         for j in jobs:j['done'].wait(8)
         if terminal:terminal['done'].wait(8)
+        self.journal.close()
 
 def exact(s,n):
     data=b''

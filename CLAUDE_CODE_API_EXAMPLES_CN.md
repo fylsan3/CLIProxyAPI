@@ -1,6 +1,6 @@
 # 专门程序调用 Claude Code API
 
-2026-11-29：已新增按任务编号查询、取回和取消的异步 API，见 [异步调用说明](CLAUDE_CODE_ASYNC_API_CN.md)。以下保留同步 `/messages` 调用方式。
+2026-11-29：已新增按任务编号查询、取回和取消的异步 API，见 [异步调用说明](CLAUDE_CODE_ASYNC_API_CN.md)。以下保留同步 `/messages` 调用方式。异步持久化和跨重启恢复示例见 [任务恢复说明](CLAUDE_CODE_TASK_RECOVERY_CN.md)。
 
 本示例对应 `claude` 分支候选，不代表已部署生产。原 NewAPI → CPA → Go 链路不变。本轮只提交源码和示例，不调用账号。
 

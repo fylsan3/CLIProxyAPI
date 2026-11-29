@@ -2,6 +2,7 @@ import json,os,sys,tempfile,time,unittest
 from pathlib import Path
 from datetime import datetime,timezone
 from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'image'))
 import claude_shared_auth as shared
 import claude_code as cli

@@ -1,5 +1,5 @@
 """Coordinator tests without Docker, models or accounts."""
-import sys,time,threading,unittest
+import sys,time,threading,unittest,tempfile
 from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -9,8 +9,9 @@ from maintenance import MaintenanceGate
 
 class Tests(unittest.TestCase):
     def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();
         self.gate=MaintenanceGate();self.jobs={};self.release=threading.Event();self.started=threading.Event()
-        self.broker=SimpleNamespace(gate=self.gate,registry=SimpleNamespace(get=lambda slug:{'owner':slug.upper()}),inspect=lambda owner:{'Id':owner,'State':{'Running':True,'StartedAt':'one'}})
+        self.broker=SimpleNamespace(folder=Path(self.temp.name),gate=self.gate,registry=SimpleNamespace(get=lambda slug:{'owner':slug.upper()}),inspect=lambda owner:{'Id':owner,'State':{'Running':True,'StartedAt':'one'}})
         self.manager=Tasks(self.broker)
         def command(broker,slug,op,body):
             if op=='job-start':
@@ -24,7 +25,7 @@ class Tests(unittest.TestCase):
         self.release.set()
         until=time.monotonic()+3
         while self.gate.active and time.monotonic()<until:time.sleep(.03)
-        self.patch.stop()
+        self.manager.close();self.patch.stop();self.temp.cleanup()
     def create(self):return self.manager.create('a'*64,{'account':'a','prompt':'x'})
     def wait(self,fn):
         until=time.monotonic()+4

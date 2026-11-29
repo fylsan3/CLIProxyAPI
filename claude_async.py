@@ -1,5 +1,7 @@
 """Bounded asynchronous CLI receipts; no credentials, automatic replay or model retries."""
 import copy,json,re,threading,time,uuid
+from pathlib import Path
+from claude_task_store import Store
 from claude_code_control import command
 from account_identity import valid_slug
 
@@ -11,16 +13,40 @@ class Tasks:
     LIMIT=128
     BYTE_LIMIT=32*1024*1024
     def __init__(self,broker):
-        self.broker=broker;self.lock=threading.RLock();self.tasks={}
+        self.broker=broker;self.lock=threading.RLock();self.tasks={};self.stop=threading.Event();self.threads=[]
+        self.store=Store(Path(broker.folder)/'claude-tasks.sqlite')
+        try:
+            for t in self.store.all():
+                if not re.fullmatch(r'[0-9a-f]{32}',t['id']) or not valid_slug(t['account']) or not re.fullmatch(r'[0-9a-f]{64}',t['principal']):raise ValueError('task_record_invalid')
+                self.tasks[t['id']]=t
+            self.prune()
+            # Reserve every unfinished account before serving any incoming request.
+            for t in list(self.tasks.values()):
+                if t['finished']:continue
+                owner=t['owner'];lease=self.broker.gate.request(owner);lease.__enter__()
+                self.spawn(t,owner,lease,None)
+        except BaseException:
+            self.close();raise
+    def save(self,t):self.store.save(t['id'],t)
+    def spawn(self,t,owner,lease,payload):
+        thread=threading.Thread(target=self.run,args=(t,owner,lease,payload),daemon=True)
+        self.threads.append(thread);thread.start()
+    def close(self):
+        self.stop.set()
+        for thread in self.threads:
+            if thread.ident is not None:thread.join(timeout=55)
+        if any(thread.is_alive() for thread in self.threads):raise ValueError('task_observer_shutdown_pending')
+        self.store.close()
     def prune(self):
         now=time.time()
         for ident,t in list(self.tasks.items()):
-            if t['finished'] and now-t['finished']>self.TTL:del self.tasks[ident]
+            if t['finished'] and now-t['finished']>self.TTL:
+                self.store.delete(ident);del self.tasks[ident]
         total=sum(t.get('bytes',0) for t in self.tasks.values())
         for ident,t in list(self.tasks.items()):
             if len(self.tasks)<=self.LIMIT and total<=self.BYTE_LIMIT:break
             if t['finished']:
-                total-=t.get('bytes',0);del self.tasks[ident]
+                total-=t.get('bytes',0);self.store.delete(ident);del self.tasks[ident]
     def view(self,t,include_result=True):
         data=copy.deepcopy(t['receipt'])
         if not include_result:data.pop('result',None)
@@ -30,9 +56,12 @@ class Tasks:
         return data
     def update(self,t,**values):
         with self.lock:
-            t['receipt'].update(values);t['updated']=time.time()
-            if values.get('cleanup_complete') and t['receipt']['state'] not in ACTIVE:
-                t['finished']=time.time();t['bytes']=len(json.dumps(t['receipt'],ensure_ascii=False).encode());self.prune()
+            candidate=copy.deepcopy(t);candidate['receipt'].update(values);candidate['updated']=time.time()
+            if values.get('cleanup_complete') and candidate['receipt']['state'] not in ACTIVE:
+                candidate['finished']=time.time();candidate['bytes']=len(json.dumps(candidate['receipt'],ensure_ascii=False).encode())
+                candidate['phase']='done'
+            self.save(candidate) # Do not publish success or cleanup until committed.
+            t.clear();t.update(candidate);self.prune()
     def create(self,principal,body):
         if not isinstance(body,dict) or set(body)-{'account','prompt','model'}:return 400,{'error':'invalid_claude_request'}
         account=body.get('account');prompt=body.get('prompt');model=body.get('model')
@@ -43,67 +72,74 @@ class Tasks:
         except ValueError:return 400,{'error':'account_not_registered'}
         lease=self.broker.gate.request(owner)
         with self.lock:
+            if self.stop.is_set():return 503,{'error':'controller_stopping'}
             self.prune()
             if len(self.tasks)>=self.LIMIT:
                 oldest=next((ident for ident,t in self.tasks.items() if t['finished']),None)
-                if oldest is not None:del self.tasks[oldest]
+                if oldest is not None:self.store.delete(oldest);del self.tasks[oldest]
                 else:return 429,{'error':'task_capacity_reached'}
             if any(t['account']==account and not t['finished'] for t in self.tasks.values()):return 409,{'error':'claude_busy'}
             try:lease.__enter__()
             except ValueError:return 409,{'error':'account_maintenance'}
             ident=uuid.uuid4().hex;now=time.time()
-            t={'id':ident,'principal':principal,'account':account,'created':now,'updated':now,'finished':None,'cancel':False,'receipt':{'state':'starting','cleanup_complete':False,'result':None,'error':None}}
-            self.tasks[ident]=t
+            t={'phase':'prepared','baseline':None,'owner':owner,'id':ident,'principal':principal,'account':account,'created':now,'updated':now,'finished':None,'cancel':False,'receipt':{'state':'starting','cleanup_complete':False,'result':None,'error':None}}
             payload={k:body[k] for k in ('prompt','model') if k in body};payload['id']=ident
-            thread=threading.Thread(target=self.run,args=(t,owner,lease,payload),daemon=True)
-            try:thread.start()
+            try:
+                self.save(t);self.tasks[ident]=t
+                self.spawn(t,owner,lease,payload)
             except Exception:
-                del self.tasks[ident];lease.__exit__(None,None,None);raise
+                self.tasks.pop(ident,None);lease.__exit__(None,None,None);raise
             return 202,self.view(t)
     def run(self,t,owner,lease,payload):
-        baseline=None;admitted=False
         try:
-            with self.lock:
-                cancelled=t['cancel']
-            if cancelled:
-                self.update(t,state='cancelled',cleanup_complete=True);return
-            info=self.broker.inspect(owner)
-            if not info or not info['State']['Running']:
-                self.update(t,state='failed',error='container_unavailable',cleanup_complete=True);return
-            baseline=(info['Id'],info['State'].get('StartedAt'))
-            try:code,data=command(self.broker,t['account'],'job-start',payload)
-            except Exception:code,data=503,{'error':'admission_status_unknown'}
-            # Validation/busy errors prove no admission. Transport errors do not.
-            if code in (400,409):
-                self.update(t,state='failed',error=data.get('error'),cleanup_complete=True);return
-            admitted=True
-            while True:
+            if payload is None and t['phase']=='prepared':
+                self.update(t,state='cancelled' if t['cancel'] else 'interrupted',error='controller_restarted_before_dispatch',cleanup_complete=True);return
+            if payload is not None:
+                if self.stop.is_set():return
+                if t['cancel']:
+                    self.update(t,state='cancelled',cleanup_complete=True);return
+                info=self.broker.inspect(owner)
+                if not info or not info['State']['Running']:
+                    self.update(t,state='failed',error='container_unavailable',cleanup_complete=True);return
+                with self.lock:
+                    if self.stop.is_set():return
+                    candidate=copy.deepcopy(t);candidate['baseline']=[info['Id'],info['State'].get('StartedAt')];candidate['phase']='dispatching'
+                    self.save(candidate);t.clear();t.update(candidate)
+                # Only this original thread can submit; recovery NEVER submits.
+                try:code,data=command(self.broker,t['account'],'job-start',payload)
+                except Exception:code,data=503,{'error':'admission_status_unknown'}
+                payload=None
+                if code in (400,409):
+                    self.update(t,state='failed',error=data.get('error'),cleanup_complete=True);return
+            while not self.stop.is_set():
                 try:
                     code,data=command(self.broker,t['account'],'job-cancel' if t['cancel'] else 'job-read',{'id':t['id']})
+                    if self.stop.is_set():return
+                    if code==200 and data.get('cleanup_complete') and data['state'] not in ACTIVE:
+                        self.update(t,**{k:data[k] for k in ('state','result','exit_code','error','credential_revision','cleanup_complete','container') if k in data});return
+                    info=self.broker.inspect(owner)
+                    if info and t['baseline'] and (not info['State']['Running'] or [info['Id'],info['State'].get('StartedAt')]!=t['baseline']):
+                        self.update(t,state='interrupted',error='container_restarted_or_stopped',cleanup_complete=True);return
                     if code==200:
-                        values={k:data[k] for k in ('state','result','exit_code','error','credential_revision','cleanup_complete','container') if k in data}
-                        self.update(t,**values)
-                        if data.get('cleanup_complete') and data['state'] not in ACTIVE:return
-                    else:
-                        info=self.broker.inspect(owner)
-                        # A stopped/restarted/replaced container cannot retain that process.
-                        if info and (not info['State']['Running'] or (info['Id'],info['State'].get('StartedAt'))!=baseline):
-                            self.update(t,state='interrupted',error='container_restarted_or_stopped',cleanup_complete=True);return
-                        self.update(t,state='unavailable',error=data.get('error','task_observation_unavailable'),cleanup_complete=False)
-                except Exception:self.update(t,state='unavailable',error='task_observation_unavailable',cleanup_complete=False)
-                time.sleep(.5 if t['receipt']['state']!='unavailable' else 2)
+                        self.update(t,**{k:data[k] for k in ('state','result','exit_code','error','credential_revision','cleanup_complete','container') if k in data})
+                    else:self.update(t,state='unavailable',error=data.get('error','task_observation_unavailable'),cleanup_complete=False)
+                except Exception:
+                    try:self.update(t,state='unavailable',error='task_observation_or_storage_unavailable',cleanup_complete=False)
+                    except Exception:pass # Retain last durable state; never release the lease.
+                self.stop.wait(.5 if t['receipt']['state']!='unavailable' else 2)
         except Exception:
-            self.update(t,state='unavailable' if admitted else 'failed',error='task_controller_error',cleanup_complete=not admitted)
+            try:self.update(t,state='unavailable',error='task_controller_or_storage_error',cleanup_complete=False)
+            except Exception:pass
         finally:
-            # If ownership/cleanup is uncertain, keep maintenance blocked.
-            if t['finished']:lease.__exit__(None,None,None)
+            if t['finished'] or self.stop.is_set():lease.__exit__(None,None,None)
     def read(self,principal,ident,operation):
         if not re.fullmatch(r'[0-9a-f]{32}',ident):return 404,{'error':'task_not_found'}
         with self.lock:
             self.prune();t=self.tasks.get(ident)
             if not t or t['principal']!=principal:return 404,{'error':'task_not_found'}
             if operation=='cancel' and not t['finished']:
-                t['cancel']=True;t['updated']=time.time()
+                candidate=copy.deepcopy(t);candidate['cancel']=True;candidate['updated']=time.time()
+                self.save(candidate);t.clear();t.update(candidate)
             code=202 if operation in ('cancel','result') and not t['finished'] else 200
             return code,self.view(t,include_result=operation=='result')
 
