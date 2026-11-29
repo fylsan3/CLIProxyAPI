@@ -71,7 +71,7 @@ def main():
     assert idle(slug)
     assert docker('exec',containers[slug.upper()],'python3','-c',"from pathlib import Path;print(Path('/tmp/auth-observations.jsonl').exists())")=='False'
    report['cases']['boot_and_status_no_CLI_no_model_requests']=True
-   if not os.environ.get('CPA_ASYNC_TEST_ONLY'):
+   if not os.environ.get('CPA_ASYNC_TEST_ONLY') and not os.environ.get('CPA_CLIENT_ACCEPTANCE_ONLY'):
     unit=docker('exec','--user','1001:1001',containers['A'],'python3','-B','/bench/lifecycle_test.py')
     (OUT/'lifecycle-unit-test.log').write_text(unit)
     report['cases']['worker_lifecycle_and_durable_receipt_checks']=True
@@ -84,7 +84,7 @@ def main():
      if controller.poll() is not None:raise RuntimeError('fixture controller failed; inspect persistence-controller.log')
      return (state/'controller-ready').exists() and (state/'controller-ready').read_text()==str(controller.pid)
     wait(ready)
-   if os.environ.get('CPA_PERSISTENCE_TEST_ONLY'):restart_controller()
+   if os.environ.get('CPA_PERSISTENCE_TEST_ONLY') or os.environ.get('CPA_CLIENT_ACCEPTANCE_ONLY'):restart_controller()
    else:
     server=Unix(str(sock),Handler);server.broker=broker;threading.Thread(target=server.serve_forever,daemon=True).start()
    with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
@@ -94,6 +94,10 @@ def main():
    central=subprocess.Popen(['/usr/bin/sandbox-exec','-p',mac_profile([sock],[],docker_socket(),inbound_port=port),str(OUT/'central-darwin'),'-config',str(config),'-local-model'],env=env,cwd=state,stdout=(OUT/'central-test.log').open('wb'),stderr=subprocess.STDOUT)
    wait(lambda:request_http(port,'/healthz')[0]==200)
    payload={'account':'a','prompt':'Please only reply OK','model':'claude-sonnet-4-6'}
+   if os.environ.get('CPA_CLIENT_ACCEPTANCE_ONLY'):
+    from claude_client_acceptance import run
+    run(containers,port,key,report,docker,wait,cli_pids,idle,state,restart_controller,lambda:controller)
+    return
    if os.environ.get('CPA_PERSISTENCE_TEST_ONLY'):
     from claude_persistence_integration import run
     run(containers,port,key,key2,report,docker,wait,cli_pids,idle,state,restart_controller,lambda:controller)
@@ -209,5 +213,5 @@ def main():
    docker('image','rm',image)
    certkey.unlink(missing_ok=True);cert.unlink(missing_ok=True)
    (OUT/'ui-test-input.json').unlink(missing_ok=True)
-   (OUT/('persistence-test-report.json' if os.environ.get('CPA_PERSISTENCE_TEST_ONLY') else 'async-test-report.json' if os.environ.get('CPA_ASYNC_TEST_ONLY') else 'test-report.json')).write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+   (OUT/('client-acceptance-report.json' if os.environ.get('CPA_CLIENT_ACCEPTANCE_ONLY') else 'persistence-test-report.json' if os.environ.get('CPA_PERSISTENCE_TEST_ONLY') else 'async-test-report.json' if os.environ.get('CPA_ASYNC_TEST_ONLY') else 'test-report.json')).write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

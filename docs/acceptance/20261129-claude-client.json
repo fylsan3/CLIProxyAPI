@@ -1,0 +1,27 @@
+{
+  "real_accounts_used": false,
+  "production_changed": false,
+  "cases": {
+    "boot_and_status_no_CLI_no_model_requests": true,
+    "example_submit_A_B_exits_immediately_saves_distinct_private_IDs": true,
+    "new_client_process_reads_original_IDs": true,
+    "connection_loss_and_client_process_restart_do_not_resubmit": true,
+    "resume_survives_503_and_fetches_reply_completed_during_controller_outage": true,
+    "example_cancel_wait_confirms_B_cleanup_after_controller_restart": true,
+    "existing_ID_file_rejects_duplicate_submission": true,
+    "no_duplicate_model_requests_and_no_remaining_CLI": true
+  },
+  "image_id": "sha256:8d1487b45cd29a8cc2a5a6250c09ffa7bde2502802f48111b6b71ead850ef150",
+  "claude_version": "2.1.331",
+  "lower_level_suites_rerun": false,
+  "client": "examples/claude_code_async_client.py (separate CLI processes)",
+  "submission_seconds": {
+    "a": 0.052,
+    "b": 0.049
+  },
+  "model_requests": {
+    "a": 1,
+    "b": 1
+  },
+  "passed": true
+}
