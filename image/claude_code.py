@@ -115,7 +115,7 @@ class Service:
                 job=self.jobs.get(v.get('id'))
                 if not job:raise ValueError('job_not_found')
                 if op=='job-cancel' and job['state'] in ACTIVE_STATES:job['cancelled']=True
-                return {k:job.get(k) for k in ('id','state','result','exit_code','error','credential_revision')}
+                return dict({k:job.get(k) for k in ('id','state','result','exit_code','error','credential_revision')},cleanup_complete=job['state'] not in ACTIVE_STATES,cancel_requested=job['cancelled'])
         if op=='terminal-start':return self.start_terminal(v)
         if op in ('terminal-read','terminal-input','terminal-resize','terminal-stop'):
             with self.lock:
@@ -146,9 +146,12 @@ class Service:
         check_network();shared_snapshot(ROOT/'config')
         with self.lock:
             if self.closing:raise ValueError('claude_service_stopping')
+            requested=v.get('id')
+            if requested is not None and (not isinstance(requested,str) or not re.fullmatch(r'[0-9a-f]{32}',requested)):raise ValueError('invalid_job_id')
+            if requested in self.jobs:return {'id':requested,'state':self.jobs[requested]['state']}
             if self.busy() or self.terminal_running():raise ValueError('claude_busy_close_terminal_first')
             while len(self.jobs)>=8:self.jobs.pop(next(iter(self.jobs)))
-            ident=uuid.uuid4().hex
+            ident=requested or uuid.uuid4().hex
             job={'id':ident,'state':'starting','result':None,'exit_code':None,'error':None,'cancelled':False,'process':None,'done':threading.Event()}
             self.jobs[ident]=job
             threading.Thread(target=self.run_job,args=(job,prompt,model),daemon=True).start()

@@ -71,17 +71,22 @@ def main():
     assert idle(slug)
     assert docker('exec',containers[slug.upper()],'python3','-c',"from pathlib import Path;print(Path('/tmp/auth-observations.jsonl').exists())")=='False'
    report['cases']['boot_and_status_no_CLI_no_model_requests']=True
-   unit=docker('exec','--user','1001:1001',containers['A'],'python3','-B','/bench/lifecycle_test.py')
-   (OUT/'lifecycle-unit-test.log').write_text(unit)
-   report['cases']['eight_injected_lifecycle_fault_checks']=True
+   if not os.environ.get('CPA_ASYNC_TEST_ONLY'):
+    unit=docker('exec','--user','1001:1001',containers['A'],'python3','-B','/bench/lifecycle_test.py')
+    (OUT/'lifecycle-unit-test.log').write_text(unit)
+    report['cases']['eight_injected_lifecycle_fault_checks']=True
    server=Unix(str(sock),Handler);server.broker=broker;threading.Thread(target=server.serve_forever,daemon=True).start()
    with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
-   key='fixture-'+uuid.uuid4().hex;cfg={'host':'127.0.0.1','port':port,'auth-dir':str(state/'auth'),'api-keys':[key],'remote-management':{'secret-key':key},'request-log':False}
+   key='fixture-'+uuid.uuid4().hex;key2='fixture-second-'+uuid.uuid4().hex;cfg={'host':'127.0.0.1','port':port,'auth-dir':str(state/'auth'),'api-keys':[key,key2],'remote-management':{'secret-key':key},'request-log':False}
    (state/'auth').mkdir();config=state/'config.json';config.write_text(json.dumps(cfg))
    env={'PATH':'/usr/bin:/bin','HOME':str(state),'TMPDIR':str(state),'CPA_CONTAINER_SOCKET':str(sock),'MANAGEMENT_STATIC_PATH':str(ROOT/'static')}
    central=subprocess.Popen(['/usr/bin/sandbox-exec','-p',mac_profile([sock],[],docker_socket(),inbound_port=port),str(OUT/'central-darwin'),'-config',str(config),'-local-model'],env=env,cwd=state,stdout=(OUT/'central-test.log').open('wb'),stderr=subprocess.STDOUT)
    wait(lambda:request_http(port,'/healthz')[0]==200)
    payload={'account':'a','prompt':'Please only reply OK','model':'claude-sonnet-4-6'}
+   if os.environ.get('CPA_ASYNC_TEST_ONLY'):
+    from claude_async_integration import run
+    run(broker,containers,port,key,key2,report,docker,wait,cli_pids,idle,request_http)
+    return
    assert request_http(port,'/v1/claude-code/messages',payload)[0]==401;report['cases']['api_requires_key']=True
    for slug in ('a','b'):
     code,data=request_http(port,'/v1/claude-code/messages',dict(payload,account=slug),key)
@@ -187,5 +192,5 @@ def main():
    docker('image','rm',image)
    certkey.unlink(missing_ok=True);cert.unlink(missing_ok=True)
    (OUT/'ui-test-input.json').unlink(missing_ok=True)
-   (OUT/'test-report.json').write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+   (OUT/('async-test-report.json' if os.environ.get('CPA_ASYNC_TEST_ONLY') else 'test-report.json')).write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
 if __name__=='__main__':main()

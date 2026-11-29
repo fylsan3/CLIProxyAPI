@@ -8,8 +8,8 @@ def package():
     out=ROOT/'evidence/claude-code-build';build=json.loads((out/'manifest.json').read_text())
     stage=out/'package';stage.mkdir(exist_ok=True)
     selected=list(ROOT.glob('*.py'))
-    selected += [ROOT/name for name in ('LICENSE','models.json','image.json','header-policy.json','claude-code-lock.json','CLAUDE_CODE_CHANNEL_CN.md','CLAUDE_CODE_ACCEPTANCE_CN.md','CLAUDE_CODE_SHARED_AUTH_CN.md','CLAUDE_CODE_LIFECYCLE_CN.md','image/migrate_runtime.py') if (ROOT/name).exists()]
-    for folder in ('ui','static','security','linux'):
+    selected += [ROOT/name for name in ('LICENSE','models.json','image.json','header-policy.json','claude-code-lock.json','CLAUDE_CODE_CHANNEL_CN.md','CLAUDE_CODE_ACCEPTANCE_CN.md','CLAUDE_CODE_SHARED_AUTH_CN.md','CLAUDE_CODE_LIFECYCLE_CN.md','CLAUDE_CODE_API_EXAMPLES_CN.md','CLAUDE_CODE_ASYNC_API_CN.md','image/migrate_runtime.py') if (ROOT/name).exists()]
+    for folder in ('ui','static','security','linux','examples'):
         selected += [p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and 'rendered' not in p.parts]
     selected += [ROOT/'config'/('inspect-'+system) for system in ('darwin','linux')]
     for source in selected:

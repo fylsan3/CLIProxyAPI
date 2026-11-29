@@ -3,10 +3,14 @@ package management
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -83,6 +87,51 @@ func (h *Handler) ClaudeCodeMessages(c *gin.Context) {
 	res, err := tr.RoundTrip(req)
 	if err != nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "claude_controller_unavailable"})
+		return
+	}
+	defer res.Body.Close()
+	c.Header("Content-Type", "application/json")
+	c.Header("Cache-Control", "no-store")
+	c.Status(res.StatusCode)
+	_, _ = io.Copy(c.Writer, res.Body)
+}
+
+// ClaudeCodeTasks passes only a digest of the authenticated principal over the private socket.
+func (h *Handler) ClaudeCodeTasks(c *gin.Context) {
+	principal := c.GetString("userApiKey")
+	if principal == "" {
+		c.JSON(401, gin.H{"error": "authentication_required"})
+		return
+	}
+	operation := "status"
+	var payload any = nil
+	if c.Request.Method == http.MethodPost && c.Param("id") == "" {
+		operation = "create"
+		body, err := io.ReadAll(io.LimitReader(c.Request.Body, 131073))
+		if err != nil || len(body) > 131072 || json.Unmarshal(body, &payload) != nil {
+			c.JSON(400, gin.H{"error": "invalid_claude_request"})
+			return
+		}
+	} else if strings.HasSuffix(c.FullPath(), "/cancel") {
+		operation = "cancel"
+	} else if strings.HasSuffix(c.FullPath(), "/result") {
+		operation = "result"
+	}
+	digest := sha256.Sum256([]byte(c.GetString("accessProvider") + "\x00" + principal))
+	body, _ := json.Marshal(gin.H{"principal": hex.EncodeToString(digest[:]), "operation": operation, "id": c.Param("id"), "payload": payload})
+	tr := &http.Transport{DisableKeepAlives: true, DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+		return (&net.Dialer{}).DialContext(ctx, "unix", h.containerControlSocket())
+	}}
+	defer tr.CloseIdleConnections()
+	req, err := http.NewRequestWithContext(c.Request.Context(), http.MethodPost, "http://local/claude-code/tasks", bytes.NewReader(body))
+	if err != nil {
+		c.JSON(400, gin.H{"error": "invalid_task_request"})
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := tr.RoundTrip(req)
+	if err != nil {
+		c.JSON(503, gin.H{"error": "claude_controller_unavailable"})
 		return
 	}
 	defer res.Body.Close()

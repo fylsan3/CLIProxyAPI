@@ -343,12 +343,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.close_connection=True
         self.connection.settimeout(4)
         try:
-            if self.path=='/claude-code/messages':
+            if self.path in ('/claude-code/messages','/claude-code/tasks'):
                 length=int(self.headers.get('Content-Length','0'))
                 if not 0<length<=131072:return self.answer(400,{'error':'invalid_claude_request'})
                 body=json.loads(self.rfile.read(length));self.connection.settimeout(None)
-                from claude_code_control import message
-                code,result=message(self.server.broker,body,self.connection)
+                if self.path=='/claude-code/tasks':
+                    from claude_async import handle
+                    code,result=handle(self.server.broker,body)
+                else:
+                    from claude_code_control import message
+                    code,result=message(self.server.broker,body,self.connection)
                 return self.answer(code,result)
             is_message=self.path in ('/v1/messages','/v1/messages/count_tokens')
             if is_message:self.connection.settimeout(None)

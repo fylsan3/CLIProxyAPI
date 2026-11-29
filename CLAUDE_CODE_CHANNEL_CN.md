@@ -71,3 +71,5 @@ CPA_BUILD_TOOLS=/path/to/go-tools python3 -B build.py \
 还需真实账号验证：现有 Go 授权被 CLI 接受、真实模型响应、轮换后新调用及长任务的到期行为。离线结果不能替代上述验证。Linux ARM64 已编译；实际 Linux 宿主机服务部署和 x86_64 镜像不在本轮实测范围。
 
 按需运行、异常清理和重启集中验收见 `CLAUDE_CODE_LIFECYCLE_CN.md`。API 结束立即退出 CLI；容器空闲仅保留控制服务和原 Go 进程。
+
+2026-11-29 新增 `/v1/claude-code/tasks` 异步接口；按编号查询、结果和取消确认见 `CLAUDE_CODE_ASYNC_API_CN.md`。原同步接口保留。

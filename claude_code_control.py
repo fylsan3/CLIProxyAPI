@@ -5,7 +5,7 @@ from host_runtime import docker_cli
 
 OPS={'status','job-start','job-read','job-cancel','terminal-start','terminal-read','terminal-input','terminal-resize','terminal-stop'}
 FIELDS={
- 'status':set(),'job-start':{'prompt','model'},'job-read':{'id'},'job-cancel':{'id'},
+ 'status':set(),'job-start':{'prompt','model','id'},'job-read':{'id'},'job-cancel':{'id'},
  'terminal-start':{'mode','cols','rows'},'terminal-read':{'id','offset'},
  'terminal-input':{'id','data'},'terminal-resize':{'id','cols','rows'},'terminal-stop':{'id'}}
 
@@ -21,7 +21,7 @@ def command(broker,slug,op,values):
     try:data=json.loads(result.stdout)
     except ValueError:return 502,{'error':'invalid_claude_receipt'}
     data['account']=slug;data['container']=info['Id'][:12]
-    return (409 if data.get('error') else 200),data
+    return (409 if data.get('error') and 'state' not in data else 200),data
 
 def action(broker,body):
     op=str(body.get('action','')).removeprefix('claude-')
