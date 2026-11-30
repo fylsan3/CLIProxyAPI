@@ -31,10 +31,10 @@ def build_control():
  from build_inputs import verify_source
  verify_source(ROOT);check_overrides()
  manifest=json.loads((ROOT/'release-manifest.json').read_text())
- manifest['files']={n:h for n,h in manifest['files'].items() if not mutable_sample(n)}
+ manifest['files']={n:h for n,h in manifest['files'].items() if not mutable_sample(n) and n!='ACCOUNT_TRANSFER_STATUS_CN.md'}
  def allowed(name):
   p=Path(name)
-  return (len(p.parts)==1 and p.suffix=='.py') or (p.parts[0]=='ui' and p.suffix in ('.js','.css','.html')) or name=='static/management.local.html'
+  return (len(p.parts)==1 and p.suffix=='.py') or (p.parts[0]=='ui' and p.suffix in ('.js','.css','.html')) or name in ('static/management.local.html','ui/config_scope.json')
  for name,want in manifest['files'].items():
   if not allowed(name) and digest(ROOT/name)!=want:raise ValueError('control_build_cannot_change: '+name)
  image=json.loads((ROOT/'image.json').read_text())
@@ -54,7 +54,7 @@ def build_capture():
  from version import VERSION
  verify_source(ROOT);check_overrides()
  manifest=json.loads((ROOT/'release-manifest.json').read_text())
- manifest['files']={n:h for n,h in manifest['files'].items() if not mutable_sample(n)}
+ manifest['files']={n:h for n,h in manifest['files'].items() if not mutable_sample(n) and n!='ACCOUNT_TRANSFER_STATUS_CN.md'}
  def allowed(name):
   p=Path(name)
   return (len(p.parts)==1 and p.suffix=='.py') or (p.parts[0]=='ui' and p.suffix in ('.js','.css','.html')) or name in ('static/management.local.html','image/sample_export.py')
@@ -152,11 +152,38 @@ def build_transfer():
  for p in ROOT.rglob('*'):
   rel=p.relative_to(ROOT)
   if not p.is_file() or any(x in rel.parts for x in ['evidence','tests','tls-fixture','__pycache__','.git','.build-tools','artifacts']):continue
-  if p.name=='release-manifest.json' or mutable_sample(str(rel)):continue
+  if p.name in ('release-manifest.json','ACCOUNT_TRANSFER_STATUS_CN.md') or mutable_sample(str(rel)):continue
   files[str(rel)]=digest(p)
  (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'container-native7-transfer1','architecture':info.get('architecture','arm64'),'published':False,'images':{k:info[k] for k in ('id','tls_test','tls_fixture')},'files':files},indent=2)+'\n')
  print('Migration candidate sealed; not deployed.',flush=True)
 
+
+def build_worker_patch(base, arch):
+ """Package an already compiled worker over the installed runtime, without upgrading browser/OS."""
+ from build_inputs import remind_linked_review,verify_source
+ from host_runtime import docker_cli
+ remind_linked_review(ROOT,'build:worker-image-patch');verify_source(ROOT);check_overrides()
+ info=json.loads((ROOT/'image.json').read_text());previous=json.loads((ROOT/'release-manifest.json').read_text())
+ if base!=info['id']:raise ValueError('patch_base_must_match_release')
+ # Header/body policy and runtime support files must remain the baseline values.
+ allowed={'src/cmd/server/offline_account_info.go','src/cmd/server/offline_capture_session.go','src/cmd/server/offline_worker_entry.go','image/worker'}
+ for name,want in previous['files'].items():
+  if name.startswith(('src/','image/','central/')) and name not in allowed and digest(ROOT/name)!=want:raise ValueError('worker_patch_unexpected_change: '+name)
+ data=(ROOT/'image/worker').read_bytes()[:20]
+ if data[:4]!=b'\x7fELF' or int.from_bytes(data[18:20],'little')!={'arm64':183,'amd64':62}[arch]:raise ValueError('worker_architecture_mismatch')
+ cli=docker_cli();old={k:info[k] for k in ('id','tls_test')}
+ with tempfile.TemporaryDirectory(prefix='cpa-worker-patch-') as folder:
+  p=Path(folder);shutil.copy2(ROOT/'image/worker',p/'worker');(p/'worker').chmod(0o755)
+  for key,image in old.items():
+   if json.loads(run(cli+['image','inspect',image]))[0]['Architecture']!=arch:raise ValueError('base_architecture_mismatch')
+   (p/'Dockerfile').write_text('FROM '+image+'\nCOPY --chown=1001:1001 worker /opt/native/worker\n')
+   info[key]=run(cli+['build','--pull=false','--network','none','-q',str(p)])
+ info.update(architecture=arch,worker_sha256=digest(ROOT/'image/worker'),published=False)
+ (ROOT/'image.json').write_text(json.dumps(info,indent=2)+'\n')
+ build_transfer()
+ manifest=json.loads((ROOT/'release-manifest.json').read_text());manifest.update(worker_patch_bases=old,capture_console_version=2,ui_revision='capture-count-original-download')
+ (ROOT/'release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+ print('Worker patch sealed; account containers and production services not changed.',flush=True)
 
 def build_portable(base, arch):
  """Build a complete native Ubuntu runtime from an explicitly selected public base."""
@@ -182,6 +209,8 @@ def build_portable(base, arch):
  print(json.dumps({'runtime':ident,'architecture':arch,'production_changed':False}),flush=True)
 
 if __name__=='__main__':
+ if '--worker-image-patch' in sys.argv:
+  p=argparse.ArgumentParser();p.add_argument('--worker-image-patch',action='store_true');p.add_argument('--base',required=True);p.add_argument('--arch',choices=['arm64','amd64'],required=True);a=p.parse_args();build_worker_patch(a.base,a.arch);raise SystemExit(0)
  if '--portable-runtime' in sys.argv:
   p=argparse.ArgumentParser();p.add_argument('--portable-runtime',action='store_true');p.add_argument('--base',required=True);p.add_argument('--arch',choices=['arm64','amd64'],required=True);a=p.parse_args();build_portable(a.base,a.arch);raise SystemExit(0)
  if '--transfer-only' in sys.argv:build_transfer();raise SystemExit(0)

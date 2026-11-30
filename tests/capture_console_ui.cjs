@@ -1,0 +1,41 @@
+// Against the real local management handlers and sanitizer, with fake A/B only.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.CPA_PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CPA_TEST_CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});try{
+ const page=await browser.newPage({viewport:{width:1360,height:1000},reducedMotion:'reduce',acceptDownloads:true}),errors=[],actions=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST')actions.push(JSON.parse(r.postData()).action);});
+ const base=new URL(process.env.CPA_CAPTURE_FIXTURE_URL);
+ await page.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
+ await page.goto(base.href);await page.locator('.account-card').first().waitFor();
+ const cards=page.locator('.account-card');assert.equal(await cards.count(),2);
+ await cards.first().getByRole('button',{name:'采样',exact:true}).click();
+ let dlg=page.getByRole('dialog',{name:/请求采样/});await dlg.getByText('采样已关闭',{exact:true}).waitFor();
+ assert(await dlg.getByRole('button',{name:'开始采样'}).isDisabled());await dlg.locator('input[type=checkbox]').check();
+ await dlg.getByRole('spinbutton',{name:'采集请求数量'}).fill('3');
+ await dlg.getByRole('button',{name:'开始采样'}).click();await dlg.locator('.capture-state').filter({hasText:'采样中'}).waitFor();
+ assert((await dlg.locator('.capture-state').innerText()).includes('0 / 3'));
+ await dlg.getByRole('button',{name:'停止采样'}).click();await dlg.locator('.capture-state').filter({hasText:'已手动停止'}).waitFor();
+ await dlg.locator('input[type=checkbox]').check();await dlg.getByRole('button',{name:'开始采样'}).click();await dlg.locator('.capture-state').filter({hasText:'采样中'}).waitFor();
+ const stateFile=process.env.CPA_CAPTURE_TEST_STATE;
+ function consumed(n){const state=JSON.parse(fs.readFileSync(stateFile,'utf8'));state.claimed=n;if(n===state.request_limit){state.enabled=false;state.stop_reason='count_reached';}fs.writeFileSync(stateFile,JSON.stringify(state));}
+ consumed(1);await dlg.locator('.capture-state').filter({hasText:'1 / 3'}).waitFor();
+ consumed(3);await dlg.locator('.capture-state').filter({hasText:'已达到数量，自动停止'}).waitFor();assert(await dlg.getByRole('button',{name:'停止采样'}).isDisabled());
+ await dlg.getByRole('button',{name:'关闭',exact:true}).click();await cards.first().getByRole('button',{name:'采样',exact:true}).click();dlg=page.getByRole('dialog',{name:/请求采样/});await dlg.locator('.capture-state').filter({hasText:'3 / 3'}).waitFor();
+ await dlg.locator('.sample-item').first().click();await dlg.getByRole('button',{name:'下载完整原始 JSON'}).waitFor();
+ for(const title of ['覆盖前','覆盖后','最终发送'])assert(await dlg.getByRole('columnheader',{name:title,exact:true}).isVisible());
+ await dlg.getByRole('tab',{name:'请求体',exact:true}).click();assert((await dlg.locator('.capture-tab-content').innerText()).includes('redacted_'));
+ await dlg.getByRole('tab',{name:'返回',exact:true}).click();assert(!(await dlg.locator('.capture-tab-content').innerText()).includes('REPLY_SECRET'));
+ await dlg.getByRole('tab',{name:'阶段对比',exact:true}).click();assert((await dlg.locator('.capture-tab-content').innerText()).includes('没有完整的阶段快照'));
+ await dlg.getByRole('tab',{name:'完整性',exact:true}).click();assert((await dlg.locator('pre').innerText()).includes('completeness'));
+ const received=page.waitForEvent('download');await dlg.getByRole('button',{name:'下载完整原始 JSON'}).click();const dl=await received;const raw=fs.readFileSync(await dl.path(),'utf8');
+ for(const secret of ['CLIENT_SECRET','REPLY_SECRET','TOKEN_SECRET','COOKIE_SECRET','ACCOUNT_SECRET'])assert(raw.includes(secret));
+ assert(!(await dlg.innerText()).includes('TOKEN_SECRET'));assert.equal(JSON.parse(raw).redacted,false);
+ assert.equal(JSON.parse(raw).source,'captured_original');
+ await dlg.getByRole('tab',{name:'请求头',exact:true}).click();if(process.env.CPA_CAPTURE_SCREENSHOT)await page.screenshot({path:process.env.CPA_CAPTURE_SCREENSHOT});
+ await page.setViewportSize({width:390,height:844});assert(await dlg.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await dlg.getByRole('button',{name:'关闭',exact:true}).click();assert.equal(await page.locator('.capture-console').count(),0);
+ await cards.nth(1).getByRole('button',{name:'采样',exact:true}).click();dlg=page.getByRole('dialog',{name:/请求采样/});await dlg.getByText('采样已关闭',{exact:true}).waitFor();assert.equal(await dlg.locator('.sample-item').count(),0);
+ await dlg.getByRole('button',{name:'关闭',exact:true}).click();assert.deepEqual(errors,[]);
+ assert(actions.every(x=>['capture-list','capture-set','capture-prepare','capture-read','capture-raw-prepare','capture-raw-read'].includes(x)));
+ console.log(JSON.stringify({passed:true,cases:['real-local-handlers','explicit-consent','count-input','start-stop-readback','auto-stop-progress-poll','close-reopen-persists-count','A-B-isolation','header-comparison','request-response-provenance','original-chunk-download-with-sanitized-preview','mobile-layout','dialog-close'],account_calls:0}));
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/accountheaders"
 	"net/http"
 	"os"
@@ -11,24 +12,101 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
 // Explicit account-local test window. Disabled by default. Browser TLS and
 // network probes are outside this HTTP boundary and never claimed as captured.
 type captureWindow struct {
-	Expires int64 `json:"expires"`
-	Enabled bool  `json:"enabled"`
+	Expires    int64  `json:"expires"`
+	Enabled    bool   `json:"enabled"`
+	Mode       string `json:"mode,omitempty"`
+	Limit      int    `json:"request_limit,omitempty"`
+	Claimed    int    `json:"claimed,omitempty"`
+	Session    string `json:"session_id,omitempty"`
+	StopReason string `json:"stop_reason,omitempty"`
 }
 
-func captureWindowActive(root string) bool {
-	path := filepath.Join(root, "capture-window.json")
-	if safeFile(path) != nil {
+func (c captureWindow) active() bool {
+	if !c.Enabled {
 		return false
 	}
-	b, e := os.ReadFile(path)
+	if c.Mode == "count" {
+		return c.Limit > 0 && c.Limit <= 1000 && c.Claimed >= 0 && c.Claimed < c.Limit && c.Session != ""
+	}
+	return c.Mode == "" && c.Expires > time.Now().Unix()
+}
+func readCaptureWindow(root string) (captureWindow, error) {
 	var c captureWindow
-	return e == nil && json.Unmarshal(b, &c) == nil && c.Enabled && c.Expires > time.Now().Unix()
+	path := filepath.Join(root, "capture-window.json")
+	if err := safeFile(path); err != nil {
+		return c, err
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return c, err
+	}
+	err = json.Unmarshal(b, &c)
+	return c, err
+}
+func captureWindowActive(root string) bool {
+	c, e := readCaptureWindow(root)
+	return e == nil && c.active()
+}
+
+var captureWindowMu sync.Mutex
+
+type captureDecisionKey struct{}
+
+// One budget slot per worker model request / account-update operation. The
+// same archive context holds all internal retries and response stream frames.
+// Python controls use this same flock; admission and manual stop are atomic.
+func claimCaptureArchive(root string, existing *httpArchive) (*httpArchive, error) {
+	captureWindowMu.Lock()
+	defer captureWindowMu.Unlock()
+	lock, err := os.OpenFile(filepath.Join(root, "capture-window.lock"), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0600)
+	if err != nil {
+		return nil, err
+	}
+	defer lock.Close()
+	if err = safeFile(filepath.Join(root, "capture-window.lock")); err != nil {
+		return nil, err
+	}
+	if err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX); err != nil {
+		return nil, err
+	}
+	defer syscall.Flock(int(lock.Fd()), syscall.LOCK_UN)
+	c, err := readCaptureWindow(root)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if !c.active() {
+		return nil, nil
+	}
+	archive := existing
+	if archive == nil {
+		archive, err = newHTTPArchive(root, "account-test-window")
+		if err != nil {
+			return nil, err
+		}
+	}
+	if c.Mode == "count" {
+		c.Claimed++
+		if c.Claimed >= c.Limit {
+			c.Enabled = false
+			c.StopReason = "count_reached"
+		}
+		if err = durableWrite(filepath.Join(root, "capture-window.json"), mustArchiveJSON(c)); err != nil {
+			return nil, errors.New("capture_counter_save_failed")
+		}
+		// Association metadata contains no request data or credentials.
+		_ = durableWrite(filepath.Join(archive.dir, "capture-session.json"), mustArchiveJSON(map[string]any{"session_id": c.Session, "ordinal": c.Claimed}))
+	}
+	return archive, nil
 }
 
 var headerAuditMu sync.Mutex
@@ -42,6 +120,7 @@ func captureAuditStatus(root string) map[string]any {
 		_ = json.Unmarshal(b, &result)
 	}
 	result["capture_active"] = captureWindowActive(root)
+	result["count_control_version"] = 1
 	result["scope"] = "go_account_http_only"
 	result["current_policy_version"] = accountheaders.Version()
 	result["current_policy_sha256"] = accountheaders.Digest()

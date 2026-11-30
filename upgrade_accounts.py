@@ -9,8 +9,8 @@ def health(card):
  p=subprocess.run(DOCKER+['exec','--user','1001:1001','-i',card['container'],'/opt/native/worker','call'],input='{"path":"/health","body":{}}\n',capture_output=True,text=True,timeout=10,check=True)
  frames=[json.loads(x) for x in p.stdout.splitlines()];assert frames[0]['status']==200
  return json.loads(b''.join(base64.b64decode(f['body']) for f in frames if 'body' in f))
-def migrate(state,owner):
- folder=Path(state)/'broker-private';lease=Lease(folder/'control.lock');control=None
+def migrate(state,owner,*,private_folder=None):
+ folder=Path(private_folder) if private_folder is not None else Path(state)/'broker-private';lease=Lease(folder/'control.lock');control=None
  transaction=folder/('upgrade-'+owner+'-'+uuid.uuid4().hex[:12]+'.json');stopped=False;committed=False;new=None
  try:
   control=Control(folder/'environments');old=read_json(control.card(owner));info=control.inspect(old)
@@ -68,8 +68,8 @@ def migrate(state,owner):
    if transaction.exists():record['phase']='rolled_back';write_json(transaction,record)
   if control:control.close()
   lease.close()
-def rollback(state,transaction):
- folder=Path(state)/'broker-private';lease=Lease(folder/'control.lock')
+def rollback(state,transaction,*,private_folder=None):
+ folder=Path(private_folder) if private_folder is not None else Path(state)/'broker-private';lease=Lease(folder/'control.lock')
  try:
   record=read_json(Path(transaction));old,new=record['old'],record['new']
   if record['phase']!='committed':raise ValueError('committed_upgrade_required')

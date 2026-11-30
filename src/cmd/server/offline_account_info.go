@@ -211,6 +211,9 @@ func (w *worker) updateAccount(out http.ResponseWriter, req *http.Request) {
 	archive, archiveErr := newHTTPArchive("/state", "account-update")
 	captureContext := req.Context()
 	if archiveErr == nil {
+		if _, err := claimCaptureArchive("/state", archive); err != nil {
+			recordCaptureIssue("/state", "capture_counter_save_failed")
+		}
 		captureContext = context.WithValue(captureContext, httpArchiveKey{}, archive)
 	}
 

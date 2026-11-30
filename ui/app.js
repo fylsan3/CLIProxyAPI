@@ -126,6 +126,7 @@ function renderCard(p,data){
  if(creationActive)renderCreation(main,p);renderActivity(main,p);
  renderAccountQuota(main,p);renderResetGrants(main,p);
  const actions=text(main,'div','','actions');
+ const captureButton=text(actions,'button',p.state?.capture_audit?.capture_active?'采样中':'采样','secondary');captureButton.classList.toggle('status-ok',!!p.state?.capture_audit?.capture_active);captureButton.title='管理此账号的按数量采样与脱敏样本';captureButton.dataset.focusId=p.slug+':capture';captureButton.onclick=()=>openCaptureConsole(p);
  if(p.reason==='missing'&&['not_created','creation_failed'].includes(protection.phase)){
   const label=text(main,'label','账号 SOCKS 地址','proxy-entry'),input=document.createElement('input');input.type='text';input.spellcheck=false;input.autocomplete='off';input.placeholder='socks5h://用户名:密码@IP:端口';input.value=proxies[p.slug]||'';input.dataset.owner=p.slug;input.addEventListener('input',()=>proxies[p.slug]=input.value);label.append(input);main.append(actions);
  }

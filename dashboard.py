@@ -62,6 +62,8 @@ def action(broker, body):
     if not isinstance(body, dict):
         return 400, {'error': 'invalid_request'}
     operation = body.get('action')
+    if isinstance(operation,str) and operation.startswith('capture-'):
+        return broker.capture_console.action(body)
     if isinstance(operation,str) and operation.startswith('transfer-'):
         try:return broker.transfers.action(body)
         except (ValueError,KeyError,TypeError,OSError) as error:

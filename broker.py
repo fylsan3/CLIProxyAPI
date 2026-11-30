@@ -37,6 +37,8 @@ class Broker:
         self.gate=MaintenanceGate()
         from account_transfer import Transfers
         self.transfers=Transfers(self,CLI)
+        from capture_console import CaptureConsole
+        self.capture_console=CaptureConsole(self)
         self.db=folder/'control.sqlite';private_file(self.db);self.lock=threading.RLock()
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS meta(scope TEXT)')

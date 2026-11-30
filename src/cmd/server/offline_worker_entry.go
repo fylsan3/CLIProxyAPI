@@ -214,9 +214,10 @@ func (t *providerTransport) send(request, source *http.Request) (*http.Response,
 	var err error
 	next := t.base.RoundTrip
 	archive, _ := source.Context().Value(httpArchiveKey{}).(*httpArchive)
-	if archive == nil && captureWindowActive("/state") {
+	decided, _ := source.Context().Value(captureDecisionKey{}).(bool)
+	if archive == nil && !decided {
 		var archiveErr error
-		archive, archiveErr = newHTTPArchive("/state", "account-test-window")
+		archive, archiveErr = claimCaptureArchive("/state", nil)
 		if archiveErr != nil {
 			recordCaptureIssue("/state", "archive_create_failed")
 		}
@@ -961,12 +962,13 @@ func (w *worker) messages(out http.ResponseWriter, req *http.Request) {
 
 	}
 	archive, _ := ctx.Value(httpArchiveKey{}).(*httpArchive)
-	if archive == nil && captureWindowActive("/state") {
-		archive, err = newHTTPArchive("/state", "account-test-window")
+	if archive == nil {
+		archive, err = claimCaptureArchive("/state", nil)
 		if err != nil {
 			recordCaptureIssue("/state", "archive_create_failed")
 		}
 	}
+	ctx = context.WithValue(ctx, captureDecisionKey{}, true)
 	if archive != nil {
 		ctx = context.WithValue(ctx, httpArchiveKey{}, archive)
 		links := map[string]string{"run": req.Header.Get("X-Offline-Run"), "attempt": req.Header.Get("X-Offline-Attempt")}
