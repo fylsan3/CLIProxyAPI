@@ -7,7 +7,9 @@ def central_request(path,action,body):
     if action not in ('pool','refresh','refresh-all','logging-status','logging-update'):raise ValueError('invalid_central_action')
     target=json.loads(Path(path).read_text())
     port=target['port'];key=target['key']
-    if not isinstance(port,int) or not 1<=port<=65535 or not isinstance(key,str) or len(key)!=48:raise ValueError('invalid_central_target')
+    if (type(port) is not int or not 1<=port<=65535 or not isinstance(key,str)
+            or not 1<=len(key)<=4096 or any(ord(c)<32 or ord(c)==127 for c in key)):
+        raise ValueError('invalid_central_target')
     conn=http.client.HTTPConnection('127.0.0.1',port,timeout=40 if action!='pool' else 10)
     try:
         if action.startswith('logging-'):

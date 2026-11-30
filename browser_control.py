@@ -1,5 +1,6 @@
 """On-demand remote desktop and automatic post-callback admission."""
 import json
+import os
 import subprocess
 import threading
 import time
@@ -13,6 +14,10 @@ class Browsers:
         self.relays = {}
         self.sessions = {}
         self.lock = threading.RLock()
+        self.gateway=None
+        if os.environ.get('CPA_DESKTOP_PUBLIC_ORIGIN'):
+            from desktop_gateway import DesktopGateway
+            self.gateway=DesktopGateway(os.environ['CPA_DESKTOP_PUBLIC_ORIGIN'],int(os.environ.get('CPA_DESKTOP_GATEWAY_PORT','8319')),self.relays,self.lock)
 
     def recover(self):
         # Reconnect control-plane observation; never restart provider authorization.
@@ -53,7 +58,8 @@ class Browsers:
                     relay.close()
                 relay = Relay(self.cli, info['Id'], session, guard, lambda: self.command(owner,'restore-browser'))
                 self.relays[owner] = relay
-            return {'viewer_url': relay.url+'#'+value['desktop_pass'], 'browser': True}
+            url=self.gateway.url(relay) if self.gateway else relay.url
+            return {'viewer_url': url+'#'+value['desktop_pass'], 'browser': True}
 
     def close(self, owner):
         with self.lock:
@@ -124,6 +130,7 @@ class Browsers:
             return result
 
     def shutdown(self):
+        if self.gateway:self.gateway.close()
         with self.lock:
             for event in self.sessions.values():
                 event.set()

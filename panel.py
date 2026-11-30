@@ -31,7 +31,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path!='/action':return self.reply(404,b'{}','application/json')
         try:
             length=int(self.headers.get('Content-Length','0'))
-            if not 0<length<=4096:raise ValueError('invalid_request')
+            if not 0<length<=524288:raise ValueError('invalid_request')
             self.connection.settimeout(4)
             body=json.loads(self.rfile.read(length))
             from dashboard import action

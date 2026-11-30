@@ -35,6 +35,8 @@ class Broker:
         self.offline_only=self.protection.control.fixture.get('mode','closed_test')!='managed'
         self.browsers=Browsers(self,CLI)
         self.gate=MaintenanceGate()
+        from account_transfer import Transfers
+        self.transfers=Transfers(self,CLI)
         self.db=folder/'control.sqlite';private_file(self.db);self.lock=threading.RLock()
         with self.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS meta(scope TEXT)')
@@ -200,6 +202,11 @@ class Broker:
                 self.protection.phase(owner,'backup_failed',backup_verified=False)
                 return 503,{'error':{'message':'environment_backup_required'}}
     def admin(self,action,body,connection=None):
+        if action not in ('dashboard','list','summary','usage','history','account-statistics','ui-action') and body.get('slug'):
+            if not valid_slug(body['slug']):raise PolicyError('invalid_account_id')
+            owner=body['slug'].upper()
+            if hasattr(self,'transfers') and (self.transfers.root/('hold-'+owner+'.json')).exists():
+                return 409,{'error':'account_transfer_held'}
         if action=='cooldown-reset':
             if set(body)!={'slug'}:raise PolicyError('invalid_request')
             owner=self.registry.get(body.get('slug',''))['owner']
@@ -345,7 +352,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             is_message=self.path in ('/v1/messages','/v1/messages/count_tokens')
             if is_message:self.connection.settimeout(None)
-            raw,body=(read_message if is_message else body_object)(self.headers,self.rfile);self.connection.settimeout(None)
+            raw,body=read_message(self.headers,self.rfile) if is_message else body_object(self.headers,self.rfile,max_bytes=524288 if self.path=="/admin/ui-action" else 65536);self.connection.settimeout(None)
             if is_message:return self.messages(raw,body)
             if not self.path.startswith('/admin/'):return self.answer(404,{})
             status,result=self.server.broker.admin(self.path[7:],body,self.connection);self.answer(status,result)

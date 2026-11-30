@@ -75,7 +75,8 @@ def build_capture():
  manifest.update(candidate=VERSION,ui_revision='accounts-ui24',capture_export_version=2,capture_patch_bases=prior,images={k:info[k] for k in manifest['images']})
  (ROOT/'release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
  print('Capture package complete; existing Go binaries and runtime environment retained.',flush=True)
-def build(images=True, runtime_base=None, fixture_base=None):
+def build(images=True, runtime_base=None, fixture_base=None, arch="arm64"):
+ if arch not in ("arm64","amd64"):raise ValueError("unsupported_target_architecture")
  from build_inputs import remind_linked_review
  remind_linked_review(ROOT,'build:full' if images else 'build:compile-only')
  for name in ('image','central','config'):(ROOT/name).mkdir(exist_ok=True)
@@ -90,23 +91,31 @@ def build(images=True, runtime_base=None, fixture_base=None):
  overlay=json.loads((ROOT/'overlay.json').read_text())
  for value in overlay['Replace'].values():assert Path(value).is_relative_to(ROOT/'src'),value
  run([str(TOOL/'go/bin/gofmt'),'-w',*[str(p) for p in (ROOT/'src').rglob('*.go')]])
- env=dict(os.environ,GOROOT=str(TOOL/'go'),GOMODCACHE=str(TOOL/'modules'),GOCACHE=str(Path(tempfile.gettempdir())/'cpa-linux-candidate-cache'),GOARCH='arm64',CGO_ENABLED='0',GOTOOLCHAIN='local',GOENV='off',GOPROXY='off',GOSUMDB='off',GOFLAGS='',GOWORK='off')
+ env=dict(os.environ,GOROOT=str(TOOL/'go'),GOMODCACHE=str(TOOL/'modules'),GOCACHE=str(Path(tempfile.gettempdir())/'cpa-linux-candidate-cache'),GOARCH=arch,CGO_ENABLED='0',GOTOOLCHAIN='local',GOENV='off',GOPROXY='off',GOSUMDB='off',GOFLAGS='',GOWORK='off')
  def compile(system,out,args,tags=False,overlay_path=None):
   env['GOOS']=system
   cmd=[str(TOOL/'go/bin/go'),'build','-mod=readonly','-p','2','-overlay',str(overlay_path or ROOT/'overlay.json'),'-o',str(out)]
-  if args==['./cmd/server']:cmd+=['-ldflags','-X main.Version=8.1.1-container-native7']
+  cmd+=['-ldflags','-s -w'+(' -X main.Version=8.1.1-container-native7' if args==['./cmd/server'] else '')]
   if tags:cmd+=['-tags','cpa_offline']
   run(cmd+args,env,SOURCE);print('Built',out.relative_to(ROOT),flush=True)
  compile('linux',ROOT/'image/worker',[str(SOURCE/'cmd/server/offline_worker_entry.go'),str(SOURCE/'cmd/server/offline_refresh_controller.go'),str(SOURCE/'cmd/server/offline_sample_capture.go'),str(SOURCE/'cmd/server/offline_account_info.go'),str(SOURCE/'cmd/server/offline_http_archive.go'),str(SOURCE/'cmd/server/offline_header_policy.go'),str(SOURCE/'cmd/server/offline_network.go'),str(SOURCE/'cmd/server/offline_capture_session.go')],True)
- compile('linux',ROOT/'central/cli-proxy-api-linux-arm64',['./cmd/server'])
+ compile('linux',ROOT/('central/cli-proxy-api-linux-'+arch),['./cmd/server'])
+ env['GOARCH']='arm64'
  compile('darwin',ROOT/'central/cli-proxy-api',['./cmd/server'])
+ env['GOARCH']=arch
  virtual=SOURCE/'cmd/environment-config/main.go'
  cp=ROOT/'config/overlay.json';cp.write_text(json.dumps({'Replace':{str(virtual):str(ROOT/'config/main.go')}}))
- for system in ['darwin','linux']:compile(system,ROOT/'config'/('inspect-'+system),[str(virtual)],overlay_path=cp)
+ for system in ['darwin','linux']:
+  env['GOARCH']='arm64' if system=='darwin' else arch
+  compile(system,ROOT/'config'/('inspect-'+system),[str(virtual)],overlay_path=cp)
+ env['GOARCH']=arch
  check_overrides()
  if not images:return
  from host_runtime import docker_cli
  cli=docker_cli()
+ selected=runtime_base or json.loads((ROOT/'base-images.json').read_text())['id']
+ inspected=json.loads(run(cli+['image','inspect',selected]))[0]
+ if inspected['Architecture']!=arch:raise ValueError('runtime_base_architecture_mismatch')
  base=json.loads((ROOT/'base-images.json').read_text())
  with tempfile.TemporaryDirectory(prefix='cpa-unified-image-') as folder:
   p=Path(folder);shutil.copy2(ROOT/'image/worker',p/'worker');(p/'worker').chmod(0o755)
@@ -129,10 +138,54 @@ def build(images=True, runtime_base=None, fixture_base=None):
   if mutable_sample(str(p.relative_to(ROOT))):continue
   if p.name=='release-manifest.json':continue
   files[str(p.relative_to(ROOT))]=digest(p)
- (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'container-native7','build_runtime_base':runtime_base or base['id'],'published':False,'images':{k:base[k] for k in ['id','tls_test','tls_fixture']},'manual_overrides_unchanged':False,'container_derived_headers':['X-Stainless-OS','X-Stainless-Arch'],'other_manual_overrides_unchanged':True,'files':files},indent=2)+'\n')
+ (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'container-native7-transfer1','architecture':arch,'build_runtime_base':runtime_base or base['id'],'published':False,'images':{k:base[k] for k in ['id','tls_test','tls_fixture']},'manual_overrides_unchanged':False,'container_derived_headers':['X-Stainless-OS','X-Stainless-Arch'],'other_manual_overrides_unchanged':True,'files':files},indent=2)+'\n')
  print('Unified build complete; production not modified.',flush=True)
+
+def build_transfer():
+ """Seal controller/UI and architecture binaries for isolated migration acceptance."""
+ from build_inputs import remind_linked_review,verify_source
+ remind_linked_review(ROOT,'build:account-transfer')
+ verify_source(ROOT);check_overrides()
+ run([sys.executable,'-B',str(ROOT/'build_page.py')])
+ info=json.loads((ROOT/'image.json').read_text())
+ files={}
+ for p in ROOT.rglob('*'):
+  rel=p.relative_to(ROOT)
+  if not p.is_file() or any(x in rel.parts for x in ['evidence','tests','tls-fixture','__pycache__','.git','.build-tools','artifacts']):continue
+  if p.name=='release-manifest.json' or mutable_sample(str(rel)):continue
+  files[str(rel)]=digest(p)
+ (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'container-native7-transfer1','architecture':info.get('architecture','arm64'),'published':False,'images':{k:info[k] for k in ('id','tls_test','tls_fixture')},'files':files},indent=2)+'\n')
+ print('Migration candidate sealed; not deployed.',flush=True)
+
+
+def build_portable(base, arch):
+ """Build a complete native Ubuntu runtime from an explicitly selected public base."""
+ from build_inputs import remind_linked_review,verify_source
+ from host_runtime import docker_cli
+ remind_linked_review(ROOT,'build:portable-runtime')
+ verify_source(ROOT);check_overrides()
+ cli=docker_cli()
+ observed=json.loads(run(cli+['image','inspect',base]))[0]
+ if observed['Architecture']!=arch:raise ValueError('base_architecture_mismatch')
+ data=(ROOT/'image/worker').read_bytes()[:20]
+ machine=int.from_bytes(data[18:20],'little')
+ if data[:4]!=b'\x7fELF' or machine!={'arm64':183,'amd64':62}[arch]:raise ValueError('worker_architecture_mismatch')
+ ident=run(cli+['build','--pull=false','--build-arg','BASE='+base,'-f',str(ROOT/'image/Dockerfile.portable'),'-q',str(ROOT/'image')])
+ from prepare_test_certificates import prepare
+ prepare()
+ tls=run(cli+['build','--network','none','--build-arg','BASE='+ident,'-q',str(ROOT/'tls-test')])
+ fixture=run(cli+['build','--network','none','--build-arg','BASE='+ident,'-q',str(ROOT/'tls-fixture')])
+ info=json.loads((ROOT/'image.json').read_text())
+ info.update(id=ident,tls_test=tls,tls_fixture=fixture,architecture=arch,worker_sha256=digest(ROOT/'image/worker'),published=False)
+ (ROOT/'image.json').write_text(json.dumps(info,indent=2)+'\n')
+ build_transfer()
+ print(json.dumps({'runtime':ident,'architecture':arch,'production_changed':False}),flush=True)
+
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--runtime-base',help='Explicit local build base override; never rewrites frozen base-images.json');parser.add_argument('--fixture-base',help='Existing local fixture build base');modes=parser.add_mutually_exclusive_group();modes.add_argument('--compile-only',action='store_true');modes.add_argument('--control-only',action='store_true');modes.add_argument('--capture-only',action='store_true');args=parser.parse_args()
+ if '--portable-runtime' in sys.argv:
+  p=argparse.ArgumentParser();p.add_argument('--portable-runtime',action='store_true');p.add_argument('--base',required=True);p.add_argument('--arch',choices=['arm64','amd64'],required=True);a=p.parse_args();build_portable(a.base,a.arch);raise SystemExit(0)
+ if '--transfer-only' in sys.argv:build_transfer();raise SystemExit(0)
+ parser=argparse.ArgumentParser();parser.add_argument('--arch',choices=['arm64','amd64'],default='arm64');parser.add_argument('--runtime-base',help='Explicit local build base override; never rewrites frozen base-images.json');parser.add_argument('--fixture-base',help='Existing local fixture build base');modes=parser.add_mutually_exclusive_group();modes.add_argument('--compile-only',action='store_true');modes.add_argument('--control-only',action='store_true');modes.add_argument('--capture-only',action='store_true');args=parser.parse_args()
  if args.control_only:build_control()
  elif args.capture_only:build_capture()
- else:build(not args.compile_only,args.runtime_base,args.fixture_base)
+ else:build(not args.compile_only,args.runtime_base,args.fixture_base,args.arch)

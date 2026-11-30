@@ -1,7 +1,7 @@
 'use strict';
 const tokenKey='native-refresh-view';const pending={};const proxies={};const revealedProxies={};const viewers={};let trackedAuthorization='';let working=false;let confirming=false;
 if(location.hash.length>1){sessionStorage.setItem(tokenKey,location.hash.slice(1));history.replaceState(null,'',location.pathname);}
-const labels={authorization_url_rejected:'浏览器入口地址校验失败，请检查授权入口',browser_restore_unavailable:'窗口恢复失败，请关闭浏览器后重新打开',browser_operation_failed:'容器浏览器操作失败，请检查容器状态',account_busy:'该账号仍有任务或凭据刷新进行中，请等待结束后重启',account_maintenance:'账号正在重启检查，暂不接新任务',container_unavailable:'容器未运行，请先启动容器',account_ready:'可接单',invalid_account_id:"账号编号格式有误，请使用小写英文字母、数字和中划线，末尾不能为中划线",invalid_account_label:"显示名称须为 1—60 个字符，不能含首尾空格或控制字符",provider_not_available:"当前运行配置不支持该提供方，请检查配置",account_already_registered:"该编号已绑定其他账号记录，请使用新的编号",account_not_registered:"未找到账号记录，请先添加账号",browser_sandbox_unavailable:"浏览器安全隔离检查未通过，窗口已关闭；请检查容器安全规则",browser_start_failed:"容器浏览器启动失败，请检查浏览器运行环境",stop_account_before_restore:"请先停止该账号容器再恢复，当前数据不会被覆盖",backup_card_changed:"备份不属于当前账号环境，已拒绝恢复",backup_package_changed:"备份文件发生变化，已拒绝恢复",backup_credentials_older_than_local:"备份凭据比本地旧，已拒绝覆盖",backup_restore_failed:"备份校验或恢复未完成，原账号数据已保留",account_proxy_unavailable:"账号代理或出口检查失败，已停派",network_status_unknown:"网络检查状态无法确认，已停派",environment_backup_required:'环境备份未通过，暂不派单',environment_protection_unknown:'环境保护状态无法确认，暂不派单',missing:'尚未创建',container_stopped:'容器已停止',worker_unavailable:'执行器不可用',binding_check_failed:'容器或数据盘归属检查失败',credential_save_failed:'凭据保存失败',offline_ready:'离线测试可接单',authorization_pending:'正在等待授权',authorization_required:'需要授权',credential_expired:'访问凭据已到期，已停派',credential_rejected:'访问凭据被拒，已停派',account_disabled:'账号已停用',account_unavailable:'账号不可用或冷却中'};
+const labels={authorization_url_rejected:'浏览器入口地址校验失败，请检查授权入口',browser_restore_unavailable:'窗口恢复失败，请关闭浏览器后重新打开',browser_operation_failed:'容器浏览器操作失败，请检查容器状态',account_busy:'该账号仍有任务或凭据刷新进行中，请等待结束后重启',account_maintenance:'账号正在维护或迁移，暂不接新任务',container_unavailable:'容器未运行，请先启动容器',account_ready:'可接单',invalid_account_id:"账号编号格式有误，请使用小写英文字母、数字和中划线，末尾不能为中划线",invalid_account_label:"显示名称须为 1—60 个字符，不能含首尾空格或控制字符",provider_not_available:"当前运行配置不支持该提供方，请检查配置",account_already_registered:"该编号已绑定其他账号记录，请使用新的编号",account_not_registered:"未找到账号记录，请先添加账号",browser_sandbox_unavailable:"浏览器安全隔离检查未通过，窗口已关闭；请检查容器安全规则",browser_start_failed:"容器浏览器启动失败，请检查浏览器运行环境",stop_account_before_restore:"请先停止该账号容器再恢复，当前数据不会被覆盖",backup_card_changed:"备份不属于当前账号环境，已拒绝恢复",backup_package_changed:"备份文件发生变化，已拒绝恢复",backup_credentials_older_than_local:"备份凭据比本地旧，已拒绝覆盖",backup_restore_failed:"备份校验或恢复未完成，原账号数据已保留",account_proxy_unavailable:"账号代理或出口检查失败，已停派",network_status_unknown:"网络检查状态无法确认，已停派",environment_backup_required:'环境备份未通过，暂不派单',environment_protection_unknown:'环境保护状态无法确认，暂不派单',missing:'尚未创建',container_stopped:'容器已停止',worker_unavailable:'执行器不可用',binding_check_failed:'容器或数据盘归属检查失败',credential_save_failed:'凭据保存失败',offline_ready:'离线测试可接单',authorization_pending:'正在等待授权',authorization_required:'需要授权',credential_expired:'访问凭据已到期，已停派',credential_rejected:'访问凭据被拒，已停派',account_disabled:'账号已停用',account_unavailable:'账号不可用或冷却中'};
 Object.assign(labels,creationErrors);
 const protectionLabels={not_created:'尚未创建',creating:'正在准备账号环境与初始备份',creation_failed:'创建未完成，需要检查环境',awaiting_authorization:'初始环境备份完成，等待授权',authorizing:'正在等待授权',exchanging_credentials:'正在保存授权凭据',authorization_failed:'授权未完成',closing_browser:'正在关闭浏览器',saving_backup:'正在保存授权后环境',verifying_backup:'正在校验完整备份',starting_protected_environment:'正在恢复执行器',ready:'环境与备份校验通过',backup_failed:'备份未完成，可重试，不需要重新授权',checking_restore:'正在检查恢复条件',recovery_check_failed:'恢复检查未通过，已停派'};
 const authorizationLabels={authorization_cancelled:'已取消授权',authorization_expired:'授权等待已超时',authorization_denied:'已在授权页面取消',authorization_exchange_failed:'授权信息交换未完成'};
@@ -92,7 +92,7 @@ function organizeDetails(content,p){
   button.onkeydown=e=>{const index=panels.findIndex(x=>x[0]===selected);let next;if(e.key==='ArrowRight')next=(index+1)%groups.length;if(e.key==='ArrowLeft')next=(index+groups.length-1)%groups.length;if(e.key==='Home')next=0;if(e.key==='End')next=groups.length-1;if(next!==undefined){e.preventDefault();select(groups[next][0],true);}};
  }
  const actions=sections.find(s=>s.classList.contains('detail-actions'));
- for(const button of [...(actions?.children||[])]){const id=button.dataset.focusId.endsWith(':auth-refresh')?'overview':'backup';panels.find(x=>x[0]===id)[2].append(button);}
+ for(const button of [...(actions?.children||[])]){const id=button.dataset.focusId?.endsWith(':auth-refresh')?'overview':'backup';panels.find(x=>x[0]===id)[2].append(button);}
  actions?.remove();select(selected);
 }
 function filterAccounts(){const q=document.querySelector('#account-search').value.trim().toLocaleLowerCase();let shown=0;for(const card of accounts.querySelectorAll('.account-card,.account-slot')){card.hidden=!card.dataset.search.includes(q);if(!card.hidden)shown++;}const empty=document.querySelector('#search-empty');if(empty)empty.hidden=!currentProjects.length||shown>0;}
@@ -185,7 +185,7 @@ function renderCard(p,data){
  section=detail(content,'已确认用量');if(p.usage){const u=p.usage;text(section,'p','输入：'+(u.totals.input_tokens??'未报告')+' · 输出：'+(u.totals.output_tokens??'未报告'));const counts=text(section,'p','');for(const [key,label] of [['confirmed','完整'],['partial','部分'],['unreported','未报告'],['invalid','异常']]){if(counts.childNodes.length)text(counts,'span',' · ');const n=u.attempt_counts[key];text(counts,'span',label+' '+n,n>0?(key==='confirmed'?'status-ok':key==='invalid'?'status-bad':''):'');}text(section,'p','模型报告值，不是账单；部分记录不计入合计。');}else text(section,'p','暂无用量记录。');
  section=detail(content,'累计请求');if(p.statistics)text(section,'p','请求 '+p.statistics.requests+' · 执行尝试 '+p.statistics.attempts+' · 成功 '+p.statistics.successful_attempts+' · 失败 '+p.statistics.failed_attempts);
  section=detail(content,'最近执行记录');if(!p.attempts?.length)text(section,'p','暂无执行记录。');for(const a of p.attempts||[])text(section,'p',(results[a.state]||a.state)+' · '+a.id.slice(0,10)+(a.status?' · HTTP '+a.status:'')+(a.stop_reason?' · '+(stops[a.stop_reason]||a.stop_reason):''),attemptTone(a));
- const more=text(content,'div','','detail-actions');if(p.state?.authorized&&!p.state.refreshing)action(more,'auth-refresh','立即刷新凭据',true);if(protection.backup_verified)action(more,'backup-export','更新加密备份',true);if(['container_stopped','worker_unavailable','network_status_unknown','binding_check_failed'].includes(p.reason)&&backup?.state==='exported')action(more,'backup-restore','从加密备份恢复',true);organizeDetails(content,p);details.scrollTop=detailScroll;
+ const more=text(content,'div','','detail-actions');const exportButton=text(more,'button','导出账号','secondary');exportButton.dataset.focusId=p.slug+':account-export';exportButton.addEventListener('click',()=>transferDialog('export',p));if(p.state?.authorized&&!p.state.refreshing)action(more,'auth-refresh','立即刷新凭据',true);if(protection.backup_verified)action(more,'backup-export','更新加密备份',true);if(['container_stopped','worker_unavailable','network_status_unknown','binding_check_failed'].includes(p.reason)&&backup?.state==='exported')action(more,'backup-restore','从加密备份恢复',true);organizeDetails(content,p);details.scrollTop=detailScroll;
 }
 
 async function refresh(force=false){if(busy||(!force&&['INPUT','SELECT'].includes(document.activeElement?.tagName)))return;busy=true;const focusKey=document.activeElement?.dataset?.focusId;try{
@@ -197,7 +197,7 @@ async function refresh(force=false){if(busy||(!force&&['INPUT','SELECT'].include
  if([...providerSelect.options].some(o=>o.value===oldProvider))providerSelect.value=oldProvider;providerSelect.disabled=providerSelect.options.length===0;
  document.querySelector('#runtime-mode').textContent=data.runtime_mode==='managed'?'运行模式：账号独立容器 · 真实订阅通道待验收':data.runtime_mode==='closed_tls_test'?'闭网 HTTPS 测试 · 官方域名由本地测试服务响应 · 没有真实账号':'闭网模拟测试 · 没有真实账号';
  if(trackedAuthorization&&!working){const current=data.projects.find(p=>p.slug===trackedAuthorization);if(current){const phase=current.protection?.phase;const progress=document.querySelector('#progress');if(phase==='ready'){progress.textContent='授权已保存，浏览器已关闭，环境备份校验通过。实际接单资格请看账号卡片。';delete viewers[trackedAuthorization];trackedAuthorization='';}else if(phase==='authorizing'){progress.textContent='正在等待容器浏览器内的授权操作；完成后自动关闭浏览器并备份。';}else if(phase){progress.textContent=protectionLabels[phase]||'正在检查授权后的环境状态。';}}}
- renderLogging(data.logging_to_file);renderResourceMonitor(data.resource_monitor);
+ renderLogging(data.logging_to_file);renderResourceMonitor(data.resource_monitor);renderTransfers(data.transfers||[]);
  for(const card of document.querySelectorAll('.account-card'))if(!data.projects.some(p=>p.slug===card.dataset.account)){cardMotion.remove(card);card.remove();}
  for(const child of [...accounts.children])if(!child.matches('.account-card,.account-slot'))child.remove();
  document.querySelector('#version').textContent='运行版本：'+data.release.candidate+' · 自动刷新并发：'+(data.refresh_workers??'未知');
@@ -274,3 +274,62 @@ accountForm.addEventListener('submit',async event=>{
  }catch(error){feedback.className='error';feedback.textContent=error.message;}
  finally{working=false;submit.disabled=false;await refresh(true);}
 });
+
+// Account transfer: uses the same authenticated management bridge as account actions.
+const transferPhases={discarding:'正在清理本次未启用的导入资源',discarded:'临时导入资源已清理，加密包保留',created:'已创建',uploading:'等待上传完成',draining:'暂停新派单，等待在途任务结束',exporting:'账号已停止，正在加密导出',complete:'导出完成',inspecting:'正在解密校验与检查兼容性',preview:'校验完成，等待确认导入',restoring:'正在恢复到新数据卷',imported_stopped:'导入完成，账号保持停用',activating:'正在启动并检查网络与环境',activated:'账号已启用',failed:'操作失败，原数据保留',interrupted:'操作中断，需要检查后继续'};
+const transferErrors={transfer_container_readiness_failed:'启动检查未通过，账号已停止且保留数据；请检查 SOCKS 和网络后重新启用',transfer_container_start_failed:'容器启动失败，账号仍保持停用，可检查后重新启用',transfer_activation_failed:'启用未完成，账号已停止且保留数据，可检查后重试',transfer_activation_cleanup_failed:'启用失败且停止状态待核实，请勿重复启用，联系管理员检查',transfer_password_length:'迁移口令至少 12 字节，不能超过 1024 字节',transfer_password_or_archive_invalid:'口令错误或迁移包不完整，请检查后重新上传',transfer_duplicate_account:'此账号已经存在，不能重复导入',transfer_duplicate_environment:'此环境已经存在，不能重复导入',transfer_locale_change_rejected:'时区或语言不兼容，已阻止导入',transfer_provider_mode_mismatch:'迁移包的账号类型与当前服务模式不匹配',transfer_disk_space:'可用磁盘空间不足',transfer_account_already_held:'账号已有迁移或维护操作',transfer_authorization_pending:'请先完成或取消正在进行的授权',transfer_failed_review_required:'操作未完成；账号保持原数据，请检查任务后再恢复接单',transfer_interrupted_review_required:'控制器曾中断；不会自动重启账号或重放任务'};
+async function transferRequest(action,body={}){
+ const response=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json','X-Offline-View':sessionStorage.getItem(tokenKey)},body:JSON.stringify({action,...body})});
+ const result=await response.json();if(!response.ok)throw Error(transferErrors[result.error]||result.error||'迁移操作失败');return result;
+}
+function transferDialog(kind,account){
+ const d=document.createElement('dialog');d.className='transfer-dialog';d.setAttribute('aria-label',kind==='export'?'导出账号':'导入账号');
+ const form=text(d,'form','');text(form,'h2',kind==='export'?'导出完整账号':'导入完整账号');
+ text(form,'p',kind==='export'?'将暂停此账号的新任务，等待在途任务结束并关闭浏览器，保存凭据、浏览器资料、网络设置和原始采样。':'选择旧服务器导出的 .cpat 文件。校验后先展示兼容性结果，导入成功也不会立即启用账号。');
+ if(account)text(form,'p','账号：'+account.label);
+ let file,mode;
+ if(kind==='import'){const label=text(form,'label','迁移包');file=text(label,'input','');file.type='file';file.accept='.cpat';file.required=true;}
+ else{const label=text(form,'label','导出方式');mode=text(label,'select','');for(const [value,title] of [['migration','迁移：导出后原账号保持停止'],['backup','备份：导出后恢复原账号运行']]){const o=text(mode,'option',title);o.value=value;}}
+ const label=text(form,'label',kind==='export'?'设置迁移包口令':'迁移包口令');const password=text(label,'input','');password.type='password';password.autocomplete=kind==='export'?'new-password':'off';password.required=true;password.minLength=12;
+ text(form,'p','口令不会写入迁移包或日志，请自行保存。','help');
+ const feedback=text(form,'p','','help');feedback.setAttribute('role','status');const actions=text(form,'div','','dialog-actions');const cancel=text(actions,'button','关闭','secondary');cancel.type='button';cancel.onclick=()=>d.close();const submit=text(actions,'button',kind==='export'?'开始导出':'上传并检查');submit.type='submit';
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;cancel.disabled=true;try{
+  if(kind==='export'){const job=await transferRequest('transfer-export',{slug:account.slug,mode:mode.value,password:password.value});password.value='';feedback.textContent='任务已创建：'+job.id+'。可关闭窗口，在账号列表上方查看进度。';}
+  else{const selected=file.files[0];if(!selected)throw Error('请选择迁移包');let job=await transferRequest('transfer-upload',{bytes:selected.size});
+   for(let offset=0;offset<selected.size;offset+=262144){const bytes=new Uint8Array(await selected.slice(offset,offset+262144).arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));await transferRequest('transfer-upload-chunk',{id:job.id,offset,data:btoa(binary)});feedback.textContent='正在上传 '+Math.round(Math.min(offset+262144,selected.size)/selected.size*100)+'%';}
+   await transferRequest('transfer-inspect',{id:job.id,password:password.value});password.value='';feedback.textContent='上传完成，后台正在验证。可关闭窗口查看进度。';
+  }
+  await refresh(true);
+ }catch(error){feedback.textContent=error.message;submit.disabled=false;}finally{cancel.disabled=false;}};
+ document.querySelector('main').append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();password.focus();
+}
+async function downloadTransfer(job,button){
+ button.disabled=true;let writable;const parts=[];
+ try{
+  if(window.showSaveFilePicker){const handle=await window.showSaveFilePicker({suggestedName:job.slug+'-'+job.id.slice(0,8)+'.cpat'});writable=await handle.createWritable();}
+  else if(job.bytes>512*1024*1024)throw Error('此浏览器不支持大文件流式保存，请用支持文件保存接口的 Chromium 浏览器下载。');
+  let offset=0;while(offset<job.bytes){const part=await transferRequest('transfer-download',{id:job.id,offset});const bytes=Uint8Array.from(atob(part.data),c=>c.charCodeAt(0));if(!bytes.length||part.offset!==offset)throw Error('下载中断，服务器上的加密包仍然保留');if(writable)await writable.write(bytes);else parts.push(bytes);offset+=bytes.length;button.textContent='下载 '+Math.round(offset/job.bytes*100)+'%';}
+  if(writable)await writable.close();else{const url=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=job.slug+'-'+job.id.slice(0,8)+'.cpat';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+ }catch(error){if(writable)await writable.abort().catch(()=>{});document.querySelector('#progress').textContent=error.message;}finally{button.textContent='下载加密包';button.disabled=false;}
+}
+let transferAttentionKey='';
+function renderTransfers(jobs){
+ const root=document.querySelector('#transfer-jobs');if(!root)return;if(root.querySelector('button:disabled'))return;
+ const history=document.querySelector('#transfer-history');
+ const pending=jobs.filter(job=>!['activated','discarded'].includes(job.phase)&&(job.phase!=='complete'||job.held));
+ const attentionKey=pending.map(job=>job.id+':'+job.phase).join('|');
+ if(history){history.hidden=!jobs.length;if(attentionKey&&attentionKey!==transferAttentionKey)history.open=true;}
+ transferAttentionKey=attentionKey;
+ const summary=document.querySelector('#transfer-summary');if(summary)summary.textContent=pending.length?pending.length+' 项待处理':jobs.length+' 条记录';
+ root.replaceChildren();root.hidden=!jobs.length;
+ if(!jobs.length)return;
+ for(const job of jobs){const row=text(root,'div','','transfer-job');text(row,'strong',(job.slug||'待识别账号')+' · '+(transferPhases[job.phase]||job.phase));text(row,'small','任务 '+job.id.slice(0,8),'help');
+  if(job.error)text(row,'p',transferErrors[job.error]||job.error,'status-bad');
+  if(job.preview){text(row,'p',job.preview.account+' · '+job.preview.source_arch+' → '+job.preview.target_arch);if(Object.keys(job.runtime_changes||{}).length)text(row,'p','运行环境存在变化：'+Object.keys(job.runtime_changes).join('、')+'。保留原始记录，凭据内容不改写。','help');}
+  if(job.kind==='export'&&job.phase==='complete'){const b=text(row,'button','下载加密包','secondary');b.onclick=()=>downloadTransfer(job,b);}
+  if(job.kind==='import'&&['uploading','preview','failed','interrupted'].includes(job.phase)){const b=text(row,'button','清理本次导入','secondary');b.onclick=async()=>{if(!confirm('只清理本次导入尚未启用的临时资源，加密包仍保留。是否继续？'))return;b.disabled=true;try{await transferRequest('transfer-discard',{id:job.id});}catch(e){document.querySelector('#progress').textContent=e.message;}finally{b.disabled=false;await refresh(true);}};}
+  if(job.phase==='preview'){const b=text(row,'button','确认导入','secondary');b.onclick=async()=>{if(!confirm('已阅读架构差异。恢复到新数据卷，导入后保持停用，是否继续？'))return;b.disabled=true;try{await transferRequest('transfer-restore',{id:job.id,confirm_runtime_changes:true});}catch(e){document.querySelector('#progress').textContent=e.message;}finally{b.disabled=false;await refresh(true);}};}
+  if(job.phase==='imported_stopped'||(job.kind==='export'&&job.held&&['complete','failed','interrupted'].includes(job.phase))){const b=text(row,'button',job.kind==='import'?'启用导入账号':'恢复原账号接单','secondary');b.onclick=async()=>{if(!confirm('请确认另一台机器上的同一账号已经停止运行。两端不能同时刷新凭据。是否启用此端？'))return;b.disabled=true;try{await transferRequest('transfer-activate',{id:job.id,other_host_stopped:true});}catch(e){document.querySelector('#progress').textContent=e.message;}finally{b.disabled=false;await refresh(true);}};}
+ }
+}
+document.querySelector('#import-account')?.addEventListener('click',()=>transferDialog('import'));

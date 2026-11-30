@@ -29,6 +29,8 @@ def capture_issue_status(broker,project):
 
 def snapshot(broker):
     _, result = broker.admin('list', {})
+    if hasattr(broker,'transfers'):
+        result['transfers']=[broker.transfers.public(__import__('retention').read_json(p)) for p in sorted(broker.transfers.root.glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)[:20]]
     try:result['resource_monitor']=broker.resources.snapshot() if getattr(broker,'resources',None) else None
     except (OSError,ValueError,sqlite3.Error):result['resource_monitor']=None
     for project in result['projects']:
@@ -60,6 +62,11 @@ def action(broker, body):
     if not isinstance(body, dict):
         return 400, {'error': 'invalid_request'}
     operation = body.get('action')
+    if isinstance(operation,str) and operation.startswith('transfer-'):
+        try:return broker.transfers.action(body)
+        except (ValueError,KeyError,TypeError,OSError) as error:
+            code=str(error)
+            return 400,{'error':code if code.startswith('transfer_') and len(code)<100 else 'transfer_request_invalid'}
     if operation == 'logging-update':
         if set(body) != {'action', 'value'} or type(body['value']) is not bool:
             return 400, {'error': 'invalid_request'}

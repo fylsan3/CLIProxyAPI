@@ -74,7 +74,7 @@ def check_volume(info, name, labels=None):
         raise PolicyError('volume_binding_mismatch')
 
 
-def body_object(headers, stream, *, empty_only=False):
+def body_object(headers, stream, *, empty_only=False, max_bytes=65536):
     """Reject ambiguous framing and unsupported management parameters before dispatch."""
     import json
     lengths = headers.get_all('Content-Length', [])
@@ -84,7 +84,7 @@ def body_object(headers, stream, *, empty_only=False):
         size = int(lengths[0])
     except ValueError:
         raise PolicyError('invalid_request') from None
-    if not 0 <= size <= 65536:
+    if not 0 <= size <= max_bytes:
         raise PolicyError('invalid_request')
     raw = stream.read(size)
     if len(raw) != size:

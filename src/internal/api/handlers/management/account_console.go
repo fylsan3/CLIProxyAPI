@@ -29,8 +29,8 @@ func (h *Handler) AccountConsole(c *gin.Context) {
 	if c.Request.Method == http.MethodPost {
 		path = "/admin/ui-action"
 		var err error
-		body, err = io.ReadAll(io.LimitReader(c.Request.Body, 4097))
-		if err != nil || len(body) == 0 || len(body) > 4096 {
+		body, err = io.ReadAll(io.LimitReader(c.Request.Body, 524289))
+		if err != nil || len(body) == 0 || len(body) > 524288 {
 			c.Status(http.StatusBadRequest)
 			return
 		}

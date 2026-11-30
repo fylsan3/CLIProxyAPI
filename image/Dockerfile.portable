@@ -1,0 +1,18 @@
+# Native portable runtime; no Claude Code or subscription credentials are installed.
+ARG BASE
+FROM ${BASE} AS runtime
+USER root
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 python3-cryptography iptables util-linux x11vnc openbox novnc websockify xvfb libx11-6 libxtst6 fonts-wqy-zenhei ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN getent passwd 1001 >/dev/null || useradd --uid 1001 --create-home cpa-account
+RUN mkdir -p /state /backup /network-config /mock /opt/native /opt/sample && chown -R 1001:1001 /state /backup /network-config /mock /opt/native /opt/sample && chmod 700 /state /backup /network-config /mock
+COPY --chown=1001:1001 *.py account_header_policy.json /opt/native/
+COPY --chown=1001:1001 *.py /opt/sample/
+COPY --chown=1001:1001 browser_worker.py /opt/sample/worker.py
+COPY --chown=1001:1001 worker /opt/native/worker
+COPY viewer.html /usr/share/novnc/desktop.html
+RUN chmod 755 /opt/native/worker && ln -snf /network-config/localtime /etc/localtime && ln -snf /network-config/timezone /etc/timezone && rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* /ms-playwright/chromium_headless_shell-*
+FROM scratch
+COPY --from=runtime / /
+USER root
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PLAYWRIGHT_BROWSERS_PATH=/ms-playwright HOME=/tmp/chrome-home LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=en_US:en
+ENTRYPOINT ["python3","-B","/opt/native/network_boot.py"]
