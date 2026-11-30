@@ -17,7 +17,7 @@ SAMPLE = re.compile(r'[0-9a-f]{24}-[0-9a-f]{4}')
 # This fixed program runs as the account-volume owner; the caller supplies data,
 # never a path, command, executable or upstream URL.
 PROGRAM = r'''
-import base64,fcntl,hashlib,hmac,json,os,re,stat,sys,tempfile,time
+import base64,fcntl,hashlib,hmac,json,os,re,shutil,stat,sys,tempfile,time
 from pathlib import Path
 v=json.load(sys.stdin);root=Path('/state');window=root/'capture-window.json'
 def regular(p):
@@ -60,6 +60,38 @@ try:
    finally:
     if os.path.exists(name):os.unlink(name)
   out={'window':read_window(),'observed_at':int(time.time())}
+ elif v['op']=='prune':
+  # The broker holds the account maintenance gate and has verified the worker idle.
+  fd=os.open(root/'capture-window.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
+  with os.fdopen(fd,'r+') as lock:
+   regular(root/'capture-window.lock');fcntl.flock(lock.fileno(),fcntl.LOCK_EX)
+   if read_window().get('active'):raise ValueError('capture_cleanup_active')
+   base=root/'http-samples';folders={};rows=[];files_checked=0
+   if base.exists() or base.is_symlink():
+    directory(base)
+    for folder in base.iterdir():
+     if not re.fullmatch('[0-9a-f]{24}',folder.name):raise ValueError('capture_cleanup_unsafe')
+     directory(folder);stamp=folder.stat().st_mtime;folders[folder]=[]
+     if len(folders)>10000:raise ValueError('capture_cleanup_too_large')
+     # Validate the entire deletion scope before deleting anything; never follow links.
+     for parent,dirs,files in os.walk(folder,followlinks=False):
+      for name in dirs:directory(Path(parent)/name)
+      for name in files:regular(Path(parent)/name)
+      files_checked+=len(dirs)+len(files)
+      if files_checked>100000:raise ValueError('capture_cleanup_too_large')
+     for entry in folder.iterdir():
+      if entry.is_dir():
+       if not re.fullmatch('[0-9a-f]{4}',entry.name):raise ValueError('capture_cleanup_unsafe')
+       rows.append((stamp,folder.name+'-'+entry.name,entry));folders[folder].append(entry)
+    rows.sort(reverse=True);keep=rows[0] if rows else None;deleted=0
+    for folder,entries in folders.items():
+     if keep and folder==keep[2].parent:
+      for entry in entries:
+       if entry!=keep[2]:shutil.rmtree(entry);deleted+=1
+     else:
+      shutil.rmtree(folder);deleted+=len(entries)
+   else:keep=None;deleted=0
+  out={'deleted':deleted,'retained':1 if keep else 0,'kept_sample_id':keep[1] if keep else None,'window':read_window(),'observed_at':int(time.time())}
  elif v['op']=='list':
   base=root/'http-samples';rows=[];truncated=False
   if base.exists():
@@ -115,7 +147,10 @@ try:
  if len(encoded.encode())>16*1024*1024:raise ValueError('export_too_large')
  print(encoded)
 except Exception as error:
- print(json.dumps({'error':'capture_export_too_large' if str(error)=='export_too_large' else 'capture_operation_failed'}));sys.exit(1)
+ reason=str(error)
+ if reason=='unsafe' and v.get('op')=='prune':reason='capture_cleanup_unsafe'
+ allowed={'capture_cleanup_active','capture_cleanup_unsafe','capture_cleanup_too_large'}
+ print(json.dumps({'error':reason if reason in allowed else 'capture_export_too_large' if reason=='export_too_large' else 'capture_operation_failed'}));sys.exit(1)
 '''
 
 def execute(container, payload):
@@ -132,7 +167,8 @@ def execute(container, payload):
             output.seek(0)
             try:message=json.load(output).get('error')
             except (ValueError,AttributeError):message=None
-            raise ValueError('capture_export_too_large' if message=='capture_export_too_large' else 'capture_not_ready_or_unreadable')
+            allowed={'capture_export_too_large','capture_cleanup_active','capture_cleanup_unsafe','capture_cleanup_too_large'}
+            raise ValueError(message if message in allowed else 'capture_not_ready_or_unreadable')
         output.seek(0)
         return json.load(output)
 
@@ -195,15 +231,24 @@ class CaptureConsole:
         info=self.broker.inspect(owner)
         if not info or info['State']['Status']!='running':raise ValueError('capture_container_unavailable')
         return self.runner(info['Id'],payload)
+    def clear_exports(self,scope):
+        with self.raw_mutex:
+            for key,entry in list(self.raw_exports.items()):
+                if key[0]==scope:entry['timer'].cancel();del self.raw_exports[key]
+        for path in self.folder(scope).iterdir():
+            if re.fullmatch(r'[0-9a-f]{24}-[0-9a-f]{4}(?:\.meta)?\.json',path.name):
+                private_file(path);path.unlink(missing_ok=True)
     def action(self,body):
         schemas={'capture-list':{'action','slug','offset'},'capture-set':{'action','slug','enabled','request_limit'},
                  'capture-prepare':{'action','slug','sample_id'},'capture-read':{'action','slug','sample_id','offset','sha256'}}
         schemas['capture-raw-prepare']=schemas['capture-prepare']
         schemas['capture-raw-read']=schemas['capture-read']
+        schemas['capture-prune']={'action','slug','confirm','keep_latest'}
         op=body.get('action')
         if op not in schemas or set(body)!=schemas[op]:return 400,{'error':'capture_invalid_request'}
         try:
             owner,card,scope=self.binding(body['slug'])
+            if op=='capture-prune' and (body['confirm'] is not True or type(body['keep_latest']) is not int or body['keep_latest']!=1):raise ValueError('capture_invalid_request')
             if op in ('capture-prepare','capture-read','capture-raw-prepare','capture-raw-read') and (not isinstance(body['sample_id'],str) or not SAMPLE.fullmatch(body['sample_id'])):raise ValueError('capture_invalid_request')
             if op in ('capture-list','capture-read','capture-raw-read') and (type(body['offset']) is not int or not 0<=body['offset']<=MAX_EXPORT):raise ValueError('capture_invalid_request')
             if op=='capture-list' and body['offset']>1000:raise ValueError('capture_invalid_request')
@@ -212,10 +257,18 @@ class CaptureConsole:
             lock=self.lock(owner)
             if not lock.acquire(blocking=False):return 409,{'error':'capture_busy'}
             try:
-                with self.broker.gate.request(owner):
+                gate=self.broker.gate.maintenance if op=='capture-prune' else self.broker.gate.request
+                with gate(owner):
                     # Bind every request to the current environment; no cross-account cache.
                     if self.binding(body['slug'])[2]!=scope:raise ValueError('capture_environment_changed')
                     folder=self.folder(scope)
+                    if op=='capture-prune':
+                        status,health=self.broker.invoke(owner,'/health',{})
+                        flags=('refreshing','account_updating','authorization_pending')
+                        if status!=200 or type(health.get('active_calls')) is not int or any(type(health.get(k)) is not bool for k in flags):raise ValueError('capture_cleanup_state_unknown')
+                        if health['active_calls'] or any(health[k] for k in flags):raise ValueError('capture_cleanup_busy')
+                        try:return 200,self.call(owner,{'op':'prune'})
+                        finally:self.clear_exports(scope)
                     if op=='capture-set':
                         if body['enabled']:
                             status,health=self.broker.invoke(owner,'/health',{})
@@ -264,5 +317,5 @@ class CaptureConsole:
                                 'next_offset':offset+CHUNK if offset+CHUNK<size else None}
             finally:lock.release()
         except (ValueError,KeyError,TypeError,OSError) as error:
-            code=str(error);allowed={'account_maintenance','account_not_registered'}
+            code=str(error);allowed={'account_maintenance','account_not_registered','account_busy'}
             return 409,{'error':code if code in allowed or code.startswith('capture_') and len(code)<70 else 'capture_operation_failed'}

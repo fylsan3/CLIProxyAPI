@@ -39,12 +39,16 @@ try:
  assert b'TOKEN_SECRET' in raw
  assert fixture.ask('capture-set',enabled=False,request_limit=3)[0]==200
  assert not fixture.ask('capture-list',offset=0)[1]['window']['active']
+ run('exec','--user','1001:1001',containers['A'],'python3','-c',"import shutil;from pathlib import Path;p=Path('/state/http-samples')/('a'*24);shutil.copytree(p/'0001',p/'0002')")
+ code,result=fixture.ask('capture-prune',confirm=True,keep_latest=1);assert code==200,(code,result)
+ assert result['deleted']==1 and result['kept_sample_id']=='a'*24+'-0002'
+ assert len(fixture.ask('capture-list',offset=0)[1]['samples'])==1
  assert fixture.ask('capture-set','b',enabled=True,request_limit=3)[0]==200
  run('stop',containers['A'])
  assert fixture.ask('capture-set',enabled=False,request_limit=3)[0]==409
  assert fixture.ask('capture-list','b',offset=0)[1]['window']['active']
  assert fixture.ask('capture-set','b',enabled=False,request_limit=3)[0]==200
- print(json.dumps({'passed':True,'cases':['actual-docker-exec','A-B-window-isolation','A-restart-preserves-window','existing-image-sanitizer-export','A-stopped-B-usable','explicit-stop'],'health_capability':'mocked; worker admission covered separately','real_accounts':False,'provider_calls':0,'network':'none'}))
+ print(json.dumps({'passed':True,'cases':['actual-docker-exec','prune-keeps-one-in-account-volume','A-B-window-isolation','A-restart-preserves-window','existing-image-sanitizer-export','A-stopped-B-usable','explicit-stop'],'health_capability':'mocked; worker admission covered separately','real_accounts':False,'provider_calls':0,'network':'none'}))
 finally:
  for ident in created:
   subprocess.run(cli+['rm','-f',ident],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

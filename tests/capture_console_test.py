@@ -17,7 +17,7 @@ class CaptureTest(unittest.TestCase):
   self.broker=types.SimpleNamespace(folder=self.root,gate=MaintenanceGate(),
    registry=types.SimpleNamespace(get=lambda slug: {} if slug in ('a','b') else (_ for _ in ()).throw(ValueError('account_not_registered'))),
    protection=types.SimpleNamespace(control=types.SimpleNamespace(load=lambda owner:{'environment_id':self.environments[owner],'container':owner})),
-   invoke=lambda owner,path,body:(200,{'capture_audit':{'count_control_version':1}}),
+   invoke=lambda owner,path,body:(200,{'active_calls':0,'refreshing':False,'account_updating':False,'authorization_pending':False,'capture_audit':{'count_control_version':1}}),
    inspect=lambda owner:{'Id':owner,'State':{'Status':'running'}})
   self.service=CaptureConsole(self.broker,self.run_program);self.broker.capture_console=self.service
  def tearDown(self):
@@ -27,7 +27,7 @@ class CaptureTest(unittest.TestCase):
   self.calls.append((container,payload))
   code=PROGRAM.replace("Path('/state')",'Path('+repr(str(self.states[container]))+')').replace("'/opt/native'",repr(str(ROOT/'image')))
   p=subprocess.run([sys.executable,'-B','-c',code],input=json.dumps(payload),text=True,capture_output=True,timeout=10)
-  if p.returncode:raise ValueError('capture_not_ready_or_unreadable')
+  if p.returncode:raise ValueError(json.loads(p.stdout).get('error','capture_not_ready_or_unreadable'))
   return json.loads(p.stdout)
  def ask(self,op,slug='a',**kw):return action(self.broker,dict(action=op,slug=slug,**kw))
  def fixture(self,owner='A',complete=True,large=False):
@@ -140,4 +140,43 @@ class CaptureTest(unittest.TestCase):
   with self.service.lock('A'):
    self.assertEqual(self.ask('capture-list',offset=0)[0],409)
    self.assertEqual(self.ask('capture-list','b',offset=0)[0],200)
+ def test_prune_keeps_one_across_all_pages_and_clears_only_account_cache(self):
+  import shutil
+  self.fixture();self.fixture('B');self.ask('capture-prepare',sample_id=SID);self.original();self.original('b')
+  state=self.states['A'];key=(state/'http-capture.key').read_bytes()
+  for name in ('native-auth.json','environment.json'):(state/name).write_text('preserve-'+name)
+  base=state/'http-samples';archive=base/('a'*24)
+  for i in range(2,35):shutil.copytree(archive/'0001',archive/format(i,'04x'))
+  newer=base/('b'*24);shutil.copytree(archive,newer);os.utime(archive,(1000,1000));os.utime(newer,(2000,2000))
+  expected='b'*24+'-0022';self.assertEqual(self.ask('capture-list',offset=0)[1]['samples'][0]['sample_id'],expected)
+  code,value=self.ask('capture-prune',confirm=True,keep_latest=1);self.assertEqual(code,200,value)
+  self.assertEqual(value['deleted'],67);self.assertEqual(value['kept_sample_id'],expected)
+  self.assertEqual([r['sample_id'] for r in self.ask('capture-list',offset=0)[1]['samples']],[expected])
+  self.assertEqual(len(self.ask('capture-list','b',offset=0)[1]['samples']),1)
+  self.assertEqual((state/'http-capture.key').read_bytes(),key)
+  for name in ('native-auth.json','environment.json'):self.assertEqual((state/name).read_text(),'preserve-'+name)
+  _,_,scope=self.service.binding('a');self.assertEqual(list(self.service.folder(scope).iterdir()),[])
+  self.assertFalse(any(k[0]==scope for k in self.service.raw_exports));self.assertEqual(len(self.service.raw_exports),1)
+  self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[1]['deleted'],0)
+ def test_prune_confirmation_busy_active_and_unknown_guards(self):
+  self.fixture()
+  for values in [{'confirm':False,'keep_latest':1},{'confirm':True,'keep_latest':0},{'confirm':True,'keep_latest':True},{'confirm':True,'keep_latest':2}]:self.assertEqual(self.ask('capture-prune',**values)[0],409)
+  with self.broker.gate.request('A'):
+   self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[0],409)
+   self.assertEqual(self.ask('capture-prune','b',confirm=True,keep_latest=1)[0],200)
+  healthy=self.broker.invoke
+  for key in ('active_calls','refreshing','account_updating','authorization_pending'):
+   self.broker.invoke=lambda *args,key=key:(200,dict(healthy(*args)[1],**{key:1 if key=='active_calls' else True}))
+   self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[1]['error'],'capture_cleanup_busy')
+  self.broker.invoke=lambda *args:(200,{})
+  self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[1]['error'],'capture_cleanup_state_unknown')
+  self.broker.invoke=healthy;self.ask('capture-set',enabled=True,request_limit=1)
+  self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[1]['error'],'capture_cleanup_active')
+  self.assertTrue((self.states['A']/'http-samples'/('a'*24)/'0001').exists())
+ def test_prune_rejects_symlinks_before_deletion_and_empty_is_safe(self):
+  self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[1]['retained'],0)
+  self.fixture();base=self.states['A']/'http-samples';target=self.root/'keep';target.mkdir();(target/'data').write_text('untouched')
+  (base/('b'*24)).symlink_to(target,target_is_directory=True)
+  self.assertEqual(self.ask('capture-prune',confirm=True,keep_latest=1)[0],409)
+  self.assertTrue((base/('a'*24)/'0001').exists());self.assertEqual((target/'data').read_text(),'untouched')
 if __name__=='__main__':unittest.main(verbosity=2)
