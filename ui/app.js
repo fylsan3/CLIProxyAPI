@@ -80,13 +80,13 @@ const cardMotion=(()=>{
 
 const expandedAccounts=new Set(),detailTabs=new Map();let currentProjects=[];
 function organizeDetails(content,p){
- const groups=[['overview','概览',['环境与网络','授权与凭据']],['usage','用量',['上游额度观测','已确认用量','累计请求']],['backup','备份',['环境保护与备份']],['records','记录',['测试采样与请求头检查','用量刷新记录','最近执行记录']]];
+ const groups=[['overview','概览',['环境与网络','授权与凭据']],['usage','用量',['上游额度观测','累计请求','已确认用量']],['backup','备份',['环境保护与备份']],['records','记录',['创建记录','测试采样与请求头检查','用量刷新记录','最近执行记录']]];
  const sections=[...content.children],nav=document.createElement('div');nav.className='detail-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','账号详情分类');content.prepend(nav);
  const panels=[];let selected=detailTabs.get(p.slug)||'overview';
  const select=(id,focus=false)=>{selected=id;detailTabs.set(p.slug,id);for(const [key,button,panel] of panels){button.setAttribute('aria-selected',String(key===id));button.tabIndex=key===id?0:-1;panel.hidden=key!==id;if(key===id&&focus)button.focus();}};
  for(const [id,label,titles] of groups){
   const button=text(nav,'button',label,'detail-tab');button.type='button';button.dataset.focusId=p.slug+':tab:'+id;button.id='detail-tab-'+p.slug+'-'+id;button.setAttribute('role','tab');
-  const panel=text(content,'div','','detail-panel');panel.id='detail-panel-'+p.slug+'-'+id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);button.setAttribute('aria-controls',panel.id);
+  const panel=text(content,'div','','detail-panel');if(id==='usage')panel.classList.add('usage-panel');panel.id='detail-panel-'+p.slug+'-'+id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);button.setAttribute('aria-controls',panel.id);
   for(const section of sections)if(titles.includes(section.querySelector('h3')?.textContent))panel.append(section);
   panels.push([id,button,panel]);button.onclick=()=>select(id);
   button.onkeydown=e=>{const index=panels.findIndex(x=>x[0]===selected);let next;if(e.key==='ArrowRight')next=(index+1)%groups.length;if(e.key==='ArrowLeft')next=(index+groups.length-1)%groups.length;if(e.key==='Home')next=0;if(e.key==='End')next=groups.length-1;if(next!==undefined){e.preventDefault();select(groups[next][0],true);}};
@@ -122,7 +122,8 @@ function renderCard(p,data){
  if(p.state?.authorization_issue)text(main,'p',authorizationLabels[p.state.authorization_issue]||'授权未完成，请查看详情。','error');
  if(p.state?.storage_warning)text(main,'p','凭据保存或备份异常，请检查存储；有效调用继续按 CPA 原逻辑处理。','error');
  if(p.state?.resources?.last_oom_at)text(main,'p','最近内存不足记录：'+new Date(p.state.resources.last_oom_at*1000).toLocaleString()+'，系统终止了容器内进程。请检查浏览器与内存用量。','status-bad');
- renderCreation(main,p);renderActivity(main,p);
+ const creationActive=['creating','creation_failed'].includes(protection.phase);
+ if(creationActive)renderCreation(main,p);renderActivity(main,p);
  renderAccountQuota(main,p);renderResetGrants(main,p);
  const actions=text(main,'div','','actions');
  if(p.reason==='missing'&&['not_created','creation_failed'].includes(protection.phase)){
@@ -177,13 +178,14 @@ function renderCard(p,data){
  if(backup){text(section,'p',backup.state==='exported'?'加密备份已保存 · 凭据版本 '+backup.revision+' · '+new Date(backup.exported_at*1000).toLocaleString():backup.state==='not_created'?'创建环境后自动备份':backup.state==='not_exported'?'等待保存加密备份包':'备份位置暂不可用',backup.state==='exported'?'status-ok':['not_created','not_exported'].includes(backup.state)?'':'status-bad');if(backup.stale)text(section,'p','加密包为旧凭据版本，当前版本 '+backup.current_revision+'；正在等待自动导出更新。','status-bad');if(backup.environment_outdated)text(section,'p','加密包尚未更新到当前运行环境；已保留旧包，等待导出完成。','status-bad');if(backup.warning&&!backup.stale&&!backup.environment_outdated)text(section,'p',backup.state==='exported'?'最近一次加密导出未完成，上一份加密包保留，可重试。':'加密备份包尚未生成；容器内完整备份仍保留，请重试导出。','status-bad');if(backup.error_code)text(section,'p',({backup_too_large:'压缩后的加密包超过大小上限',backup_expanded_too_large:'备份内容超过解压大小上限',checkpoint_changed_retry_export:'备份期间凭据更新，请重新导出',backup_export_failed:'导出未完成，请检查存储空间与备份记录'})[backup.error_code]||'导出错误待检查','status-bad');}text(section,'p','本地备份不能覆盖整台主机丢失；异机副本尚未验证。');
  section=detail(content,'测试采样与请求头检查');const audit=p.state?.capture_audit||{};text(section,'p',audit.capture_active?'测试采样已开启：记录 Go 账号请求；不含浏览器和网络探测':'测试窗口未开启；刷新用量仍按既有规则留样');text(section,'p',`已观察请求：${audit.observed_requests||0}`);renderCaptureStatus(section,p);
  for(const [id,review] of Object.entries(p.response_reviews||{})){text(section,'p','最近样本：'+id);text(section,'p','HTTP 原始样本：'+(review.http_response==='complete'?'完整':'结束未确认'),review.http_response==='complete'?'status-ok':'help');text(section,'p','模型回复：'+({complete:'已观察到完整结束',end_unconfirmed:'未确认完整结束',upstream_error:'上游返回错误',not_observed:'该样本未判断模型回复'}[review.model_response]||'未判断'),review.model_response==='complete'?'status-ok':review.model_response==='upstream_error'?'status-bad':'help');text(section,'p','客户端是否完整接收：当前采样边界无法确认','help');}
+ if(!creationActive&&protection.creation_steps?.length){section=detail(content,'创建记录');renderCreation(section,p);}
  section=detail(content,'用量刷新记录');
  const update=p.last_account_update;
  if(update){text(section,'p','操作记录：'+update.operation_id);const stages={controller_received:'中央管理已收到确认请求',worker_dispatch:'正在交给账号执行器',worker_response:'已收到执行器回执',controller_response:'管理结果已生成',controller_failed:'管理操作中断'};for(const event of update.events||[])text(section,'p',new Date(event.at*1000).toLocaleString()+' · '+(stages[event.stage]||event.stage)+(event.status?' · HTTP '+event.status:'')+(event.stage==='controller_response'?(event.ok?' · 更新成功':event.partial?' · 部分成功':' · 未更新'):''),event.stage==='controller_failed'||event.status>=400?'status-bad':'');}
  else text(section,'p','尚无操作回执；历史访问日志无法确认是否点过“确定刷新”。','help');
  section=detail(content,'上游额度观测');renderAccountQuota(section,p,true);renderResetGrants(section,p,true);if(p.state?.quota_observation?.reported)for(const line of quotaLines(p.state.quota_observation))text(section,'p',line);
- section=detail(content,'已确认用量');if(p.usage){const u=p.usage;text(section,'p','输入：'+(u.totals.input_tokens??'未报告')+' · 输出：'+(u.totals.output_tokens??'未报告'));const counts=text(section,'p','');for(const [key,label] of [['confirmed','完整'],['partial','部分'],['unreported','未报告'],['invalid','异常']]){if(counts.childNodes.length)text(counts,'span',' · ');const n=u.attempt_counts[key];text(counts,'span',label+' '+n,n>0?(key==='confirmed'?'status-ok':key==='invalid'?'status-bad':''):'');}text(section,'p','模型报告值，不是账单；部分记录不计入合计。');}else text(section,'p','暂无用量记录。');
  section=detail(content,'累计请求');if(p.statistics)text(section,'p','请求 '+p.statistics.requests+' · 执行尝试 '+p.statistics.attempts+' · 成功 '+p.statistics.successful_attempts+' · 失败 '+p.statistics.failed_attempts);
+ section=detail(content,'已确认用量');if(p.usage){const u=p.usage;text(section,'p','输入：'+(u.totals.input_tokens??'未报告')+' · 输出：'+(u.totals.output_tokens??'未报告'));const counts=text(section,'p','');for(const [key,label] of [['confirmed','完整'],['partial','部分'],['unreported','未报告'],['invalid','异常']]){if(counts.childNodes.length)text(counts,'span',' · ');const n=u.attempt_counts[key];text(counts,'span',label+' '+n,n>0?(key==='confirmed'?'status-ok':key==='invalid'?'status-bad':''):'');}text(section,'p','模型报告值，不是账单；部分记录不计入合计。');}else text(section,'p','暂无用量记录。');
  section=detail(content,'最近执行记录');if(!p.attempts?.length)text(section,'p','暂无执行记录。');for(const a of p.attempts||[])text(section,'p',(results[a.state]||a.state)+' · '+a.id.slice(0,10)+(a.status?' · HTTP '+a.status:'')+(a.stop_reason?' · '+(stops[a.stop_reason]||a.stop_reason):''),attemptTone(a));
  const more=text(content,'div','','detail-actions');const exportButton=text(more,'button','导出账号','secondary');exportButton.dataset.focusId=p.slug+':account-export';exportButton.addEventListener('click',()=>transferDialog('export',p));if(p.state?.authorized&&!p.state.refreshing)action(more,'auth-refresh','立即刷新凭据',true);if(protection.backup_verified)action(more,'backup-export','更新加密备份',true);if(['container_stopped','worker_unavailable','network_status_unknown','binding_check_failed'].includes(p.reason)&&backup?.state==='exported')action(more,'backup-restore','从加密备份恢复',true);organizeDetails(content,p);details.scrollTop=detailScroll;
 }

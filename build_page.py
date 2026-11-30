@@ -19,7 +19,14 @@ linked=(r/'ui/linked.js').read_text().replace('__QUOTA__',quota)
 for key,value in {'CSS':css.replace('\\','\\\\').replace("'","\\'").replace('\n',''), 'MARKUP':json.dumps(markup,ensure_ascii=False),'QUOTA':quota,'METRICS':(r/'ui/metrics.js').read_text(),'SETTINGS':(r/'ui/settings.js').read_text(),'PROGRESS':(r/'ui/creation.js').read_text(),'NAVIGATION':(r/'ui/navigation.js').read_text(),'LINKED':linked,'APP':app}.items():
     script=script.replace('__'+key+'__',value)
 assert '</script>' not in script
-(r/'static/management.local.html').write_bytes(source.replace(b'</script>',b'\n'+script.encode()+b'\n</script>',1))
+# Simplify presentation labels in the generated page; keep the pinned native asset intact.
+page_source=source
+for old,new in [('group_a:`A 组 · 推荐`','group_a:`推荐`'),
+                ('group_b:`B 组 · 可选`','group_b:`可选`'),
+                ('group_c:`C 组 · 安全检查`','group_c:`安全检查`')]:
+    assert page_source.count(old.encode())==1, 'Native configuration group label changed: '+old
+    page_source=page_source.replace(old.encode(),new.encode(),1)
+(r/'static/management.local.html').write_bytes(page_source.replace(b'</script>',b'\n'+script.encode()+b'\n</script>',1))
 (r/'static/management.html').write_bytes(source)
 (r/'ui/compiled.js').write_text(script)
 print('Management asset built with native login and theme bindings')
