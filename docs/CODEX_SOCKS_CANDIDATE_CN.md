@@ -3,6 +3,18 @@
 日期：2026-12-01（Asia/Tokyo）；版本：8.1.10-codex-candidate3；分支：codex。
 这是独立候选，尚未安装到生产。Claude 和 NewAPI 的生产配置、账号盘及凭据均未操作。
 
+## 用户确认的架构准则
+
+2026-12-01 用户明确要求：共享出站桥接器只服务非 Claude 通道；Claude 始终独立运行。
+
+- Claude：中央 CPA → 账号自己的 Ubuntu 容器/Go 执行器 → 该账号 SOCKS → Anthropic。授权、刷新、用量和模型等账号后台操作留在该账号环境，浏览器继续沿用原容器内流程。
+- Codex：中央 CPA 原生执行器 → 共享出站桥接器 → 绑定的 SOCKS → OpenAI。当前仅 Codex 已接通；其他非 Claude 服务不是自动支持。
+- Claude 不经过该共享桥接器，也不以它作为故障回退。桥接器启停和策略维护不能顺带操作 Claude 容器、凭据或配置。
+- 独立的是账号执行环境与出站路径，中央 CPA 仍可共用。原有中央到 Claude 容器的控制通道保留，不属于这里的共享出站桥接器。
+- 复用同一个 SOCKS 地址仅表示出口地址复用，不合并两条通道的配置、凭据或环境。
+
+本轮只读核对：模型分流仅把 Codex 模型送入原生分支；强制桥接代理选择限定 `auth.Provider == "codex"`；桥接默认目标列表仅包含 OpenAI 域名，没有 Anthropic。结论针对当前候选源码的正常配置路径，不替代生产运行验收。后续接入新服务、升级和发布都需继续核对上述边界。新增进程级故障与流式验收已通过，中央不再等待桥接服务启动，见 [隔离验收](../tests/CODEX_CLAUDE_ISOLATION_CN.md) 和 [目标验收清单](../codex_deploy/RELEASE_CHECKLIST_CN.md)。
+
 ## 请求路径
 
 ```mermaid

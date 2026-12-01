@@ -6,6 +6,7 @@ import ssl, struct, subprocess, threading, time, urllib.request, urllib.error
 
 ROOT=pathlib.Path('/lab')
 RUN=ROOT/'run'; RUN.mkdir(exist_ok=True)
+controller_requests=[];claude_stream_started=threading.Event();claude_stream_release=threading.Event()
 requests=[]; tunnels=[]; children=[]; logs=[]; checks=[]
 key='fictional-management-key-only'
 hold_release=threading.Event();hold_started=[]
@@ -48,7 +49,7 @@ class Upstream(http.server.BaseHTTPRequestHandler):
         body=self.rfile.read(int(self.headers.get('Content-Length',0)))
         if b'fixture hold' in body:
             hold_started.append(1);hold_release.wait(15)
-        requests.append({'path':self.path,'headers':dict(self.headers),'body_length':len(body)})
+        requests.append({'path':self.path,'headers':dict(self.headers),'body_length':len(body),'claude_marker_seen':b'claude-isolation-' in body})
         if self.path=='/oauth/token':
             data={'access_token':'fixture-access','refresh_token':'fixture-refresh','id_token':jwt(),'expires_in':86400,'token_type':'Bearer'}
             payload=json.dumps(data).encode();kind='application/json'
@@ -98,11 +99,25 @@ class Unix(socketserver.ThreadingMixIn,socketserver.UnixStreamServer): daemon_th
 class Controller(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_POST(self):
-        self.rfile.read(int(self.headers.get('Content-Length',0)))
+        incoming=self.rfile.read(int(self.headers.get('Content-Length',0)))
+        controller_requests.append({'path':self.path,'claude_marker_seen':b'claude-isolation-' in incoming})
         if self.path=='/admin/list':
             future='2030-01-01T00:00:00Z'
             data={'projects':[{'slug':'fixture-claude','identity':{'email':'claude@example.invalid'},'models':['test-project-shared'],'ready':True,'routing':{'disabled':False,'weight':1,'priority':0},'state':{'authorized':True,'refresh_due':False,'expires':future}}]}
         elif self.path=='/v1/messages':
+            if b'claude-isolation-stream' in incoming:
+                self.send_response(200);self.send_header('Content-Type','text/event-stream');self.send_header('Connection','close');self.end_headers()
+                def event(kind,**fields):
+                    self.wfile.write(('event: '+kind+'\ndata: '+json.dumps(dict(type=kind,**fields))+'\n\n').encode());self.wfile.flush()
+                event('message_start',message={'id':'msg_isolation','type':'message','role':'assistant','model':'test-project-shared','content':[],'usage':{'input_tokens':1,'output_tokens':0}})
+                event('content_block_start',index=0,content_block={'type':'text','text':''})
+                event('content_block_delta',index=0,delta={'type':'text_delta','text':'CLAUDE_'})
+                claude_stream_started.set()
+                if not claude_stream_release.wait(20):raise AssertionError('fixture stream not released')
+                event('content_block_delta',index=0,delta={'type':'text_delta','text':'ISOLATION_OK'})
+                event('content_block_stop',index=0)
+                event('message_delta',delta={'stop_reason':'end_turn','stop_sequence':None},usage={'output_tokens':2})
+                event('message_stop');self.close_connection=True;return
             data={'id':'msg_fixture','type':'message','role':'assistant','model':'test-project-shared','content':[{'type':'text','text':'CLAUDE_FIXTURE_OK'}],'stop_reason':'end_turn','usage':{'input_tokens':1,'output_tokens':1}}
         else:
             self.send_error(400);return
@@ -135,14 +150,23 @@ try:
     socks=TCP(('127.0.0.1',0),Socks);threading.Thread(target=socks.serve_forever,daemon=True).start()
     controller=Unix(str(RUN/'controller.sock'),Controller);threading.Thread(target=controller.serve_forever,daemon=True).start()
     sockets=RUN/'sockets';sockets.mkdir(exist_ok=True)
-    bridge=spawn('bridge',[str(ROOT/'bridge'),'-state-dir',str(RUN/'proxy-state'),'-socket-dir',str(sockets)])
-    wait(lambda:(sockets/'admin.sock').exists())
+    bridge=None
+    if os.getenv('CODEX_ISOLATION')!='1':
+        bridge=spawn('bridge',[str(ROOT/'bridge'),'-state-dir',str(RUN/'proxy-state'),'-socket-dir',str(sockets)])
+        wait(lambda:(sockets/'admin.sock').exists())
     (RUN/'auth').mkdir(exist_ok=True)
     probe=socket.socket();probe.bind(('127.0.0.1',0));port=probe.getsockname()[1];probe.close();base='http://127.0.0.1:'+str(port)
     cfg={'host':'127.0.0.1','port':port,'auth-dir':str(RUN/'auth'),'api-keys':[key],'remote-management':{'secret-key':key,'disable-control-panel':True},'request-log':False,'usage-statistics-enabled':True,'request-retry':0,'debug':True}
     (RUN/'config.json').write_text(json.dumps(cfg))
     central=spawn('central',['python3',str(ROOT/'network_guard.py'),'--',str(ROOT/'central'),'-config',str(RUN/'config.json'),'-local-model'],{'CPA_CONTAINER_ROUTING':'1','CPA_CONTAINER_SOCKET':str(RUN/'controller.sock'),'CPA_CODEX_EGRESS_DIR':str(sockets),'SSL_CERT_FILE':str(ROOT/'fixture.crt'),'SSL_CERT_DIR':str(RUN/'empty-ca')})
     wait(lambda:call('/healthz')[0]==200)
+    if bridge is None:
+        code,body=call('/v1/messages',{'model':'test-project-shared','messages':[{'role':'user','content':'claude-isolation-cold-start'}],'max_tokens':8})
+        assert code==200 and b'CLAUDE_FIXTURE_OK' in body,(code,body)
+        assert not requests and not tunnels
+        checks.append('claude-cold-start-without-bridge')
+        bridge=spawn('bridge',[str(ROOT/'bridge'),'-state-dir',str(RUN/'proxy-state'),'-socket-dir',str(sockets)])
+        wait(lambda:(sockets/'admin.sock').exists())
     memory_start={'central':memory(central.pid),'bridge':memory(bridge.pid)}
     proxy={'id':'a','url':'socks5h://fixture:fixture@127.0.0.1:'+str(socks.server_address[1]),'enabled':True,'max_connections':8}
     assert call('/v8/management/codex/proxies',proxy,'PUT')[0]==200;checks.append('managed-proxy-save')
@@ -152,7 +176,9 @@ try:
     accounts=wait(lambda:json.loads(call('/v8/management/codex/accounts')[1])['accounts']);name=accounts[0]['name'];auth_index=accounts[0]['auth_index'];assert accounts[0]['proxy_id']=='a';checks.append('oauth-code-exchange-saved-binding')
     assert any(x['host']=='auth.openai.com' for x in tunnels)
     models=wait(lambda:json.loads(call('/codex/v1/models')[1]).get('data'));model=next(x['id'] for x in models if x['id']=='gpt-6-sol')
-    if os.getenv('CODEX_EXTENDED')=='1':
+    if os.getenv('CODEX_ISOLATION')=='1':
+        exec((ROOT/'isolation.py').read_text(),globals())
+    elif os.getenv('CODEX_EXTENDED')=='1':
         exec((ROOT/'extended.py').read_text(),globals())
     else:
         def codex():return call('/v1/responses',{'model':model,'input':'fixture greeting','stream':False})

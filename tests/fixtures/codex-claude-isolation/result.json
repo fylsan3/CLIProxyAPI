@@ -1,0 +1,210 @@
+{
+  "passed": [
+    "claude-cold-start-without-bridge",
+    "managed-proxy-save",
+    "oauth-code-exchange-saved-binding",
+    "disabled-codex-proxy-does-not-change-claude-route",
+    "frozen-bridge-claude-new-request-succeeds",
+    "claude-inflight-stream-completes-across-bridge-freeze-and-crash",
+    "crashed-bridge-codex-fails-without-direct-fallback",
+    "bridge-start-failure-claude-continues",
+    "bridge-recovery-restores-only-codex-no-central-restart",
+    "anthropic-targets-rejected-by-shared-bridge"
+  ],
+  "observations": [
+    {
+      "stage": "bridge-running",
+      "claude_status": 200,
+      "container_route_receipt": true,
+      "central_pid": 10,
+      "reply_sha256": "5e49987061bafb70b9a675457e7094500eaf15077c3ba734b665b3043667638b"
+    },
+    {
+      "stage": "codex-proxy-disabled",
+      "claude_status": 200,
+      "container_route_receipt": true,
+      "central_pid": 10,
+      "reply_sha256": "5e49987061bafb70b9a675457e7094500eaf15077c3ba734b665b3043667638b"
+    },
+    {
+      "stage": "bridge-frozen",
+      "claude_status": 200,
+      "container_route_receipt": true,
+      "central_pid": 10,
+      "reply_sha256": "5e49987061bafb70b9a675457e7094500eaf15077c3ba734b665b3043667638b"
+    },
+    {
+      "stage": "bridge-crashed",
+      "claude_status": 200,
+      "container_route_receipt": true,
+      "central_pid": 10,
+      "reply_sha256": "5e49987061bafb70b9a675457e7094500eaf15077c3ba734b665b3043667638b"
+    },
+    {
+      "stage": "stream-across-freeze-and-crash",
+      "claude_status": 200,
+      "central_pid": 10,
+      "reply_sha256": "86927b6562277d6f6dc6c85860d54d342dc723181e54777d266f4475c49d663b",
+      "terminal_message_stop": true
+    },
+    {
+      "stage": "bridge-start-rejected",
+      "claude_status": 200,
+      "container_route_receipt": true,
+      "central_pid": 10,
+      "reply_sha256": "5e49987061bafb70b9a675457e7094500eaf15077c3ba734b665b3043667638b"
+    },
+    {
+      "stage": "bridge-recovered",
+      "claude_status": 200,
+      "container_route_receipt": true,
+      "central_pid": 10,
+      "reply_sha256": "5e49987061bafb70b9a675457e7094500eaf15077c3ba734b665b3043667638b"
+    }
+  ],
+  "controller_receipts": [
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    },
+    {
+      "path": "/admin/list",
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/v1/messages",
+      "claude_marker_seen": true
+    }
+  ],
+  "upstream_requests": [
+    {
+      "path": "/oauth/token",
+      "headers": {
+        "Host": "auth.openai.com",
+        "User-Agent": "Go-http-client/1.1",
+        "Content-Length": "292",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept-Encoding": "gzip",
+        "Connection": "close"
+      },
+      "body_length": 292,
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/oauth/token",
+      "headers": {
+        "Host": "auth.openai.com",
+        "User-Agent": "Go-http-client/1.1",
+        "Content-Length": "120",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept-Encoding": "gzip",
+        "Connection": "close"
+      },
+      "body_length": 120,
+      "claude_marker_seen": false
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "377",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "9f9f165e-2cad-5e88-9b85-f50c8ff9a9ed",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 377,
+      "claude_marker_seen": false
+    }
+  ],
+  "tunnels": [
+    {
+      "host": "auth.openai.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "auth.openai.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    }
+  ],
+  "central_restarted": false,
+  "real_accounts_used": false,
+  "production_changed": false,
+  "network": "none",
+  "claude_backend": "simulated container controller over separate Unix socket",
+  "host_systemd_boot_tested": false,
+  "tested_binaries": {
+    "central": "9e2f5f69f77358f127f5e75158ec3e767af29c8d2de31f9f1c0847911740bb18",
+    "bridge": "8e7dfcfecbec10637c2b9736ad0536bf00a4d3c8920721ca2bb4468c0223363e"
+  }
+}

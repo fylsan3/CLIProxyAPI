@@ -119,10 +119,9 @@ TimeoutStopSec=3700
 [Install]
 WantedBy=multi-user.target
 ''')
-        # Wants, not Requires: bridge failure must not stop the Claude dispatcher.
+        # No ordering dependency: a slow bridge must not delay Claude startup.
         (out/'20-codex.conf').write_text('''[Unit]
 Wants=cpa-codex-bridge.service
-After=cpa-codex-bridge.service
 [Service]
 SupplementaryGroups=cpa-codex
 Environment=CPA_CODEX_EGRESS_DIR=/run/cpa-codex
