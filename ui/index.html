@@ -12,4 +12,15 @@
   <details class="support-section" id="transfer-history" hidden><summary>账号迁移记录 <span class="summary-note" id="transfer-summary"></span></summary><section id="transfer-jobs" aria-label="账号迁移任务"></section></details>
   <details class="support-section" id="request-details"><summary>请求与重试记录 <span class="summary-note">查看请求经过的账号与容器</span></summary><section id="requests"></section></details>
   <details class="support-section" id="console-settings"><summary>运行设置与版本 <span class="summary-note" id="logging-summary">日志设置、版本与运行模式</span></summary><section class="settings" aria-labelledby="logging-title"><div><h2 id="logging-title">文件日志</h2><p id="logging-help">记录 CPA 运行日志，修改后自动生效。关闭不会删除已有日志，也不会开启请求正文日志。</p></div><label class="toggle"><input id="logging-toggle" type="checkbox" role="switch" aria-describedby="logging-help logging-status" disabled><span>启用文件日志</span></label><p id="logging-status" role="status">正在读取设置…</p></section><div class="runtime-info"><p id="version"></p><p id="runtime-mode"></p><p class="help">真实订阅授权与模型调用仍需实际账号验收。环境备份、容器运行和中央接单资格分别检查。</p></div></details>
+  <details class="support-section" id="codex-management"><summary>Codex 与 SOCKS 管理</summary><div class="codex-panel">
+  <p>Codex 复用中央 CPA，不创建账号容器。浏览器登录网络需要单独配置；这里管理后台请求的 SOCKS。</p>
+  <button type="button" class="secondary" data-refresh>刷新列表</button><p data-status role="status">展开后读取配置</p>
+  <h3>SOCKS 代理</h3><div data-proxies></div>
+  <form class="account-fields"><label>代理名称<input name="id" required pattern="[a-z0-9-]{1,48}" maxlength="48" placeholder="proxy-a"></label><label>SOCKS 地址<input name="url" type="password" autocomplete="off" placeholder="socks5h://用户:密码@IP:端口"></label><label>最多同时连接<input name="limit" type="number" min="1" max="64" value="8" required></label><label><input name="enabled" type="checkbox" checked>启用</label><button type="submit">保存代理</button></form>
+  <div class="codex-row"><button type="button" class="secondary" data-copy-claude>读取现有 Claude 代理</button><select data-claude-select hidden aria-label="选择 Claude 账号"></select><button type="button" class="secondary" data-import-claude hidden>填入地址</button></div>
+  <p>同一 SOCKS 地址可复用；这是独立记录，修改不会同步改写 Claude 配置。代理修改会关闭其现有 Codex 连接。</p>
+  <h3>Codex 账号</h3><div data-accounts></div><div class="codex-row"><select data-binding aria-label="Codex 绑定代理"></select><button type="button" data-authorize>开始 Codex 授权</button><a data-auth-link hidden target="_blank" rel="noopener noreferrer">打开官方授权页</a></div>
+  <label>授权完成后的回调地址<input data-callback type="password" autocomplete="off" placeholder="http://localhost:1455/auth/callback?…"></label><button type="button" class="secondary" data-callback-submit>提交回调</button>
+  <p>程序接入地址：当前 CPA 地址加 /codex/v1。普通 HTTP 的 GPT 模型也支持原 /v1 入口；WebSocket 使用 /codex/v1/responses。</p>
+  </div></details>
 </main></html>

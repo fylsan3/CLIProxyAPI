@@ -1,0 +1,380 @@
+{
+  "memory_start": {
+    "central": {
+      "VmHWM_KiB": 65088,
+      "VmRSS_KiB": 65088
+    },
+    "bridge": {
+      "VmHWM_KiB": 5516,
+      "VmRSS_KiB": 5516
+    }
+  },
+  "memory_eight_tasks": {
+    "central": {
+      "VmHWM_KiB": 74052,
+      "VmRSS_KiB": 74052
+    },
+    "bridge": {
+      "VmHWM_KiB": 6812,
+      "VmRSS_KiB": 6812
+    }
+  },
+  "memory_after_fixture": {
+    "central": {
+      "VmHWM_KiB": 76308,
+      "VmRSS_KiB": 76308
+    },
+    "bridge": {
+      "VmHWM_KiB": 6540,
+      "VmRSS_KiB": 6540
+    }
+  },
+  "passed": [
+    "managed-proxy-save",
+    "oauth-code-exchange-saved-binding",
+    "central-native-codex-model-through-socks",
+    "claude-container-route-intact",
+    "dedicated-codex-stream-complete",
+    "eight-codex-tasks-limit-claude-responsive-all-replies-complete",
+    "dedicated-http-namespace-rejects-other-providers",
+    "disabled-codex-no-fallback-claude-continues",
+    "bridge-stop-no-fallback-claude-continues",
+    "native-refresh-through-socks",
+    "bridge-restart-persisted-proxy",
+    "native-account-disable-enable-claude-unaffected"
+  ],
+  "production_changed": false,
+  "real_accounts_used": false,
+  "central_guard": "unchanged Landlock TCP deny + seccomp UDP/raw deny",
+  "network": "none",
+  "tunnels": [
+    {
+      "host": "auth.openai.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "auth.openai.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    },
+    {
+      "host": "chatgpt.com",
+      "port": 443,
+      "atyp": 3,
+      "proxy": "a"
+    }
+  ],
+  "requests": [
+    {
+      "path": "/oauth/token",
+      "headers": {
+        "Host": "auth.openai.com",
+        "User-Agent": "Go-http-client/1.1",
+        "Content-Length": "292",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept-Encoding": "gzip",
+        "Connection": "close"
+      },
+      "body_length": 292
+    },
+    {
+      "path": "/oauth/token",
+      "headers": {
+        "Host": "auth.openai.com",
+        "User-Agent": "Go-http-client/1.1",
+        "Content-Length": "120",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept-Encoding": "gzip",
+        "Connection": "close"
+      },
+      "body_length": 120
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "362",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "14f4cc49-af46-5ba0-ba72-b9298cf67d8b",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 362
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "360",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "619eba85-c72c-58e8-a86a-48dad1e254be",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 360
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "358",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "a8497ffb-af63-5fee-bee2-c1e87e0ad29f",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 358
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "362",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "14f4cc49-af46-5ba0-ba72-b9298cf67d8b",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 362
+    },
+    {
+      "path": "/backend-api/codex/responses",
+      "headers": {
+        "Host": "chatgpt.com",
+        "User-Agent": "codex-tui/0.154.0 (Mac OS 26.5.2; arm64) iTerm.app/3.6.11 (codex-tui; 0.154.0)",
+        "Content-Length": "362",
+        "Accept": "text/event-stream",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Authorization": "Bearer fixture-access",
+        "Chatgpt-Account-Id": "fixture-account",
+        "Connection": "Keep-Alive",
+        "Content-Type": "application/json",
+        "Originator": "codex-tui",
+        "Session-Id": "14f4cc49-af46-5ba0-ba72-b9298cf67d8b",
+        "X-Codex-Routing-Hint": "model=gpt-6-sol"
+      },
+      "body_length": 362
+    }
+  ]
+}

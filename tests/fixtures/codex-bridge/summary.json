@@ -1,0 +1,65 @@
+{
+  "candidate": "8.1.10-codex-candidate2",
+  "production_changed": false,
+  "real_accounts_used": false,
+  "cases": {
+    "codex-bridge": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 3,
+      "failures": [],
+      "binary_sha256": "f4930d23f77ed16ac5253859f69503f7c601b539946c2c30eb05717b01e9cc81"
+    },
+    "codex-http": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 2,
+      "failures": [],
+      "binary_sha256": "bf6752b82f271ab1740af61fb7824f535f97bc871dd94d577bf53409c1bdf1d9"
+    },
+    "codex-ws": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 2,
+      "failures": [],
+      "binary_sha256": "1e3ee185ccd81d12edd2ba3559e85dac8c8660814ecc2d19b26541b62208c6d5"
+    },
+    "codex-routing": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 1,
+      "failures": [],
+      "binary_sha256": "f6a5aa2914f70e180ab6c563827ea7466b12a708c879a8205287ca858a0b8222"
+    },
+    "claude-executor": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 387,
+      "failures": [],
+      "binary_sha256": "22b980e72e35718bf91abc5721726a905bfb6470f2355fae33e494957be23b05"
+    },
+    "container-affinity": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 1,
+      "failures": [],
+      "binary_sha256": "c7d3d0f0b1e45b17bab75908f34c8c68453e9068e5531c143fcda4a2992f0cd4"
+    },
+    "management-v8": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 7,
+      "failures": [],
+      "binary_sha256": "3d90de2d8e505bae90d508d5499f6bd180a57b2ab774e87538bbc04c621a9137"
+    },
+    "codex-registration": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 22,
+      "failures": [],
+      "binary_sha256": "e4fc1818f3c907572e1f46392be8370b342d6d559846f5fb701e2037bf346020"
+    }
+  },
+  "top_level_passed": 425,
+  "passed": true
+}

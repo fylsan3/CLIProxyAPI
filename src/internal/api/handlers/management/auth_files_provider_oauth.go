@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/router-for-me/CLIProxyAPI/v8/sdk/codexbridge"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -266,6 +267,12 @@ func (h *Handler) RequestAnthropicToken(c *gin.Context) {
 }
 
 func (h *Handler) RequestCodexToken(c *gin.Context) {
+	if codexbridge.Enabled() {
+		if _, err := codexbridge.ReferenceID(oauthSessionProxyURLFromContext(c)); err != nil {
+			c.JSON(400, gin.H{"error": "codex_requires_managed_socks_binding"})
+			return
+		}
+	}
 	ctx := context.Background()
 	ctx = PopulateAuthContext(ctx, c)
 

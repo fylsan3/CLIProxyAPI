@@ -1,9 +1,13 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"github.com/MoeForge/moego/ojson"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/util"
+	"github.com/router-for-me/CLIProxyAPI/v8/sdk/codexbridge"
 	"io"
 	"net/http"
 	"os"
@@ -66,6 +70,41 @@ func (s *Server) setupRoutes() {
 	claudeCodeHandlers.LocalProjectMessages = s.mgmt.LocalProjectMessages
 	openaiResponsesHandlers := openai.NewOpenAIResponsesAPIHandler(s.handlers)
 	openaiResponsesHandlers.AccessManager = s.accessManager
+	// The dedicated Codex namespace keeps WebSocket routing unambiguous before
+	// its first frame. Existing Claude endpoints and account manager stay intact.
+	codexAPI := s.engine.Group("/codex/v1")
+	codexAPI.Use(AuthMiddleware(s.accessManager), func(c *gin.Context) {
+		if !codexbridge.Enabled() {
+			c.AbortWithStatus(404)
+		}
+	})
+	codexAPI.Use(func(c *gin.Context) {
+		if c.Request.Method == http.MethodPost {
+			body, err := handlers.ReadRequestBody(c)
+			if err != nil || !util.NativeCodexModel(ojson.GetBytesNoCopy(body, "model").String()) {
+				c.AbortWithStatusJSON(400, gin.H{"error": "codex_model_required"})
+				return
+			}
+			c.Request.Body = io.NopCloser(bytes.NewReader(body))
+			c.Request.ContentLength = int64(len(body))
+			c.Request.Header.Del("Content-Encoding")
+			c.Request.Header.Del("Content-Length")
+		}
+		if !codexbridge.AcquireTask() {
+			c.Header("Retry-After", "1")
+			c.AbortWithStatusJSON(429, gin.H{"error": "codex_capacity_reached"})
+			return
+		}
+		defer codexbridge.ReleaseTask()
+		c.Next()
+	})
+	codexAPI.POST("/responses", openaiResponsesHandlers.Responses)
+	codexAPI.POST("/responses/compact", openaiResponsesHandlers.Compact)
+	codexAPI.GET("/responses", openaiResponsesHandlers.ResponsesWebsocket)
+	codexAPI.POST("/chat/completions", openaiHandlers.ChatCompletions)
+	codexAPI.GET("/models", func(c *gin.Context) {
+		c.JSON(200, gin.H{"object": "list", "data": registry.GetGlobalRegistry().GetAvailableModelsByProvider("codex")})
+	})
 	s.codexLiveHandler = codexlive.NewHandler(s.handlers.AuthManager, s.cfg)
 	s.museCodeHandler = musecode.NewHandler(s.handlers.AuthManager, s.cfg)
 	s.museCodeHandler.SetModelListHooks(s.loadMuseCodeHomeModels, s.writeModelListResponse)
@@ -1623,6 +1662,27 @@ func (s *Server) containerProtocol(kind string, original gin.HandlerFunc) gin.Ha
 		if os.Getenv("CPA_CONTAINER_ROUTING") != "1" {
 			original(c)
 			return
+		}
+		if codexbridge.Enabled() && c.Request.Method == http.MethodPost {
+			body, err := handlers.ReadRequestBody(c)
+			if err != nil {
+				c.JSON(400, gin.H{"error": "invalid_request_body"})
+				return
+			}
+			c.Request.Body = io.NopCloser(bytes.NewReader(body))
+			c.Request.ContentLength = int64(len(body))
+			c.Request.Header.Del("Content-Encoding")
+			c.Request.Header.Del("Content-Length")
+			if util.NativeCodexModel(ojson.GetBytesNoCopy(body, "model").String()) {
+				if !codexbridge.AcquireTask() {
+					c.Header("Retry-After", "1")
+					c.JSON(429, gin.H{"error": "codex_capacity_reached"})
+					return
+				}
+				defer codexbridge.ReleaseTask()
+				original(c)
+				return
+			}
 		}
 		base := s.mgmt.NativeProtocolBase(c)
 		if base == nil {

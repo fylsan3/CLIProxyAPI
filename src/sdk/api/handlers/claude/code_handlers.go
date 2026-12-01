@@ -12,6 +12,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/router-for-me/CLIProxyAPI/v8/sdk/codexbridge"
 	"io"
 	"net/http"
 	"os"
@@ -89,13 +90,21 @@ func (h *ClaudeCodeAPIHandler) ClaudeMessages(c *gin.Context) {
 		return
 	}
 
-	if os.Getenv("CPA_CONTAINER_ROUTING") == "1" || strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "test-project-") {
+	if (os.Getenv("CPA_CONTAINER_ROUTING") == "1" && !util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String())) || strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "test-project-") {
 		if h.LocalProjectMessages == nil {
 			c.Status(503)
 			return
 		}
 		h.LocalProjectMessages(c, rawJSON)
 		return
+	}
+	if util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String()) {
+		if !codexbridge.AcquireTask() {
+			c.Header("Retry-After", "1")
+			c.JSON(429, gin.H{"error": "codex_capacity_reached"})
+			return
+		}
+		defer codexbridge.ReleaseTask()
 	}
 	if strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "console/") {
 		if h.ConsoleMessages == nil {
@@ -146,13 +155,21 @@ func (h *ClaudeCodeAPIHandler) ClaudeCountTokens(c *gin.Context) {
 		return
 	}
 
-	if os.Getenv("CPA_CONTAINER_ROUTING") == "1" {
+	if os.Getenv("CPA_CONTAINER_ROUTING") == "1" && !util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String()) {
 		if h.LocalProjectMessages == nil {
 			c.Status(503)
 			return
 		}
 		h.LocalProjectMessages(c, rawJSON)
 		return
+	}
+	if util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String()) {
+		if !codexbridge.AcquireTask() {
+			c.Header("Retry-After", "1")
+			c.JSON(429, gin.H{"error": "codex_capacity_reached"})
+			return
+		}
+		defer codexbridge.ReleaseTask()
 	}
 	if strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "console/") {
 		c.JSON(501, gin.H{"type": "error", "error": gin.H{"type": "api_error", "message": "console_channel_supports_messages_only"}})

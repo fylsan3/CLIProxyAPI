@@ -13,6 +13,11 @@ from build import check_overrides
 from host_runtime import docker_cli
 
 CASES = {
+    'codex-registration': ('./sdk/cliproxy', '^Test(CodexBridge|RuntimeAuthSyncHook|HandleAuthUpdates_)'),
+    'codex-bridge': ('./sdk/codexbridge', '^TestBridge'),
+    'codex-http': ('./internal/runtime/executor/helps', '^TestCodexBridge'),
+    'codex-ws': ('./internal/runtime/executor', '^TestCodexBridge'),
+    'codex-routing': ('./internal/api', '^TestCodexBridge'),
     'claude-executor': ('./internal/runtime/executor', '^Test(Claude|InjectClaude|CheckSystem|Container)'),
     'usage-and-stream': ('./internal/runtime/executor/helps', 'Test.*(Claude|Usage|Stream|SSE)'),
     'claude-auth': ('./internal/auth/claude', 'Test'),

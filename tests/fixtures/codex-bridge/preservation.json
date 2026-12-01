@@ -1,0 +1,41 @@
+{
+  "base_commit": "8a2cf8e28cd23751185ba1add7c3ac0d8664b671",
+  "files": {
+    "image/account_header_policy.json": {
+      "unchanged": true,
+      "sha256": "901e527dc32eb79317e16c37ac44d4a1fd3d352db241f849981816c9ed9a1be1"
+    },
+    "src/internal/accountheaders/policy.go": {
+      "unchanged": true,
+      "sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb"
+    },
+    "src/cmd/server/offline_header_policy.go": {
+      "unchanged": true,
+      "sha256": "8a6cca47c5f9329e764bd3490bd8ce7365cb54362e2c61427af73ca3590f22f1"
+    },
+    "src/internal/auth/claude/anthropic_auth.go": {
+      "unchanged": true,
+      "sha256": "2f5d78cb9537a3c23b69efecb076b885c951be0208eb9b3feaea914a3946f91d"
+    },
+    "src/internal/auth/claude/container_auth.go": {
+      "unchanged": true,
+      "sha256": "c0ed7db2d3b11bb4e7613c5e824d7fba832f87128f69357992263b646b21fc88"
+    },
+    "linux/network_guard.py": {
+      "unchanged": true,
+      "sha256": "5fe77a0f94e96eba3e59198da11df4860545ab07210692e736a6f14938cda6b4"
+    },
+    "image/network_gate.py": {
+      "unchanged": true,
+      "sha256": "ec1c939584f4642fecc43881b05d47c33b634d87c7f6fffbc8eb93ca33f258c0"
+    },
+    "image/entry.py": {
+      "unchanged": true,
+      "sha256": "f346540720a10628ae99fb2da2f9d492535332a59ec8b71d972f6b7dd614f067"
+    },
+    "manual-header-reference.go.txt": {
+      "unchanged": true,
+      "sha256": "c1642b84bd2d1b4b0fcc5f02f008a36a2c10d2d8c9c2612220dcc448d9d7875a"
+    }
+  }
+}

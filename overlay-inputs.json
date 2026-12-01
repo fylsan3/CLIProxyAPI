@@ -56,5 +56,22 @@
   "internal/api/handlers/management/auth_files_provider_oauth.go": "src/internal/api/handlers/management/auth_files_provider_oauth.go",
   "internal/api/handlers/management/container_session_affinity.go": "src/internal/api/handlers/management/container_session_affinity.go",
   "internal/api/handlers/management/container_session_affinity_test.go": "src/internal/api/handlers/management/container_session_affinity_test.go",
-  "internal/runtime/executor/testdata/tool_search_disabled/dev_executor_golden.json": "src/internal/runtime/executor/testdata/tool_search_disabled/dev_executor_golden.json"
+  "internal/runtime/executor/testdata/tool_search_disabled/dev_executor_golden.json": "src/internal/runtime/executor/testdata/tool_search_disabled/dev_executor_golden.json",
+  "sdk/proxyutil/proxy.go": "src/sdk/proxyutil/proxy.go",
+  "internal/runtime/executor/helps/proxy_helpers.go": "src/internal/runtime/executor/helps/proxy_helpers.go",
+  "internal/runtime/executor/codex_websockets_connection.go": "src/internal/runtime/executor/codex_websockets_connection.go",
+  "internal/auth/codex/openai_auth.go": "src/internal/auth/codex/openai_auth.go",
+  "internal/api/handlers/management/api_tools.go": "src/internal/api/handlers/management/api_tools.go",
+  "cmd/codex-bridge/main.go": "src/cmd/codex-bridge/main.go",
+  "internal/util/codex_routing.go": "src/internal/util/codex_routing.go",
+  "internal/api/handlers/management/codex_bridge.go": "src/internal/api/handlers/management/codex_bridge.go",
+  "sdk/codexbridge/server.go": "src/sdk/codexbridge/server.go",
+  "sdk/codexbridge/client.go": "src/sdk/codexbridge/client.go",
+  "internal/runtime/executor/codex_bridge_test.go": "src/internal/runtime/executor/codex_bridge_test.go",
+  "internal/runtime/executor/helps/codex_bridge_test.go": "src/internal/runtime/executor/helps/codex_bridge_test.go",
+  "internal/api/codex_bridge_routing_test.go": "src/internal/api/codex_bridge_routing_test.go",
+  "sdk/codexbridge/bridge_test.go": "src/sdk/codexbridge/bridge_test.go",
+  "sdk/codexbridge/admission.go": "src/sdk/codexbridge/admission.go",
+  "sdk/cliproxy/service_auth.go": "src/sdk/cliproxy/service_auth.go",
+  "sdk/cliproxy/codex_bridge_registration_test.go": "src/sdk/cliproxy/codex_bridge_registration_test.go"
 }

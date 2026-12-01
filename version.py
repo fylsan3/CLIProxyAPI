@@ -2,7 +2,7 @@
 import functools,hashlib,json,sys,platform
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-VERSION='8.1.10-codex-candidate1'
+VERSION='8.1.10-codex-candidate2'
 @functools.lru_cache(maxsize=1)
 def release_info():
  manifest=json.loads((ROOT/'release-manifest.json').read_text())

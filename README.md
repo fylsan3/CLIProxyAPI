@@ -1,4 +1,4 @@
-> 当前分支：CPA **8.1.10-codex-candidate1** 独立候选。见 [2026-12-01 升级验收与剩余开发](tests/UPGRADE_8110_ACCEPTANCE_CN.md)。已完成离线升级验证，未部署；Codex SOCKS 尚未接入正式调度。下面的 v8.1.1 描述和 [2026-11-27 清单](releases/20261127-8e502d5a/README.md) 为历史记录。
+> 当前分支：CPA **8.1.10-codex-candidate2** 独立候选。Codex 原生授权、刷新、模型 HTTP 和 SOCKS 桥接已完成离线联调，未发布。见 [新增链路验收](tests/CODEX_BRIDGE_ACCEPTANCE_CN.md) 和 [运行说明及待办](docs/CODEX_SOCKS_CANDIDATE_CN.md)。[candidate1 升级报告](tests/UPGRADE_8110_ACCEPTANCE_CN.md) 及下方 v8.1.1 描述为历史记录。
 
 # CPA container runtime — source snapshot
 

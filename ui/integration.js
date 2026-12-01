@@ -104,8 +104,10 @@
       try { target = new URL(current.apiBase); } catch { throw Error('管理服务地址无效，请返回首页重新连接。'); }
       if (target.origin !== location.origin) throw Error('请在当前 CPA 的管理地址打开账号页面。');
       const endpoint = path === '/snapshot' ? 'snapshot' : path === '/action' ? 'action' : null;
-      if (!endpoint) throw Error('不支持的管理操作。');
-      const response = await window.fetch('/v8/management/account-environments/' + endpoint, {
+      const codexPaths=new Set(['/codex/accounts','/codex/accounts/status','/codex/accounts/binding','/codex/proxies','/codex/oauth','/codex/callback']);
+      if (!endpoint&&!codexPaths.has(path)) throw Error('不支持的管理操作。');
+      const address=endpoint?'/v8/management/account-environments/'+endpoint:path==='/codex/callback'?'/v8/management/oauth/callback':'/v8/management'+path;
+      const response = await window.fetch(address, {
         method: options.method || 'GET', body: options.body, signal: controller.signal,
         credentials:'omit', cache:'no-store', redirect:'error',
         headers:{'Content-Type':'application/json', Authorization:'Bearer ' + current.managementKey}
@@ -124,6 +126,7 @@
     __PROGRESS__
     __CAPTURE__
     __APP__
+    __CODEX__
   }
   session.subscribe((next, before) => {
     if (next.isAuthenticated !== before.isAuthenticated || next.apiBase !== before.apiBase || next.managementKey !== before.managementKey) sync();
