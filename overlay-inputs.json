@@ -43,5 +43,18 @@
   "internal/runtime/executor/claude_executor_cloaking.go": "src/internal/runtime/executor/claude_executor_cloaking.go",
   "internal/runtime/executor/claude_executor_diagnostics_test.go": "src/internal/runtime/executor/claude_executor_diagnostics_test.go",
   "internal/runtime/executor/claude_executor_test.go": "src/internal/runtime/executor/claude_executor_test.go",
-  "internal/runtime/executor/claude_billing_policy_test.go": "src/internal/runtime/executor/claude_billing_policy_test.go"
+  "internal/runtime/executor/claude_billing_policy_test.go": "src/internal/runtime/executor/claude_billing_policy_test.go",
+  "internal/runtime/executor/claude_executor_fast_error.go": "src/internal/runtime/executor/claude_executor_fast_error.go",
+  "internal/runtime/executor/claude_executor_execute.go": "src/internal/runtime/executor/claude_executor_execute.go",
+  "internal/runtime/executor/claude_executor_request.go": "src/internal/runtime/executor/claude_executor_request.go",
+  "internal/runtime/executor/openai_compat_executor.go": "src/internal/runtime/executor/openai_compat_executor.go",
+  "internal/api/server_management.go": "src/internal/api/server_management.go",
+  "internal/api/handlers/management/local_fixture_job.go": "src/internal/api/handlers/management/local_fixture_job.go",
+  "internal/api/handlers/management/oauth_sessions.go": "src/internal/api/handlers/management/oauth_sessions.go",
+  "internal/api/handlers/management/local_acceptance.go": "src/internal/api/handlers/management/local_acceptance.go",
+  "internal/api/handlers/management/local_overview.go": "src/internal/api/handlers/management/local_overview.go",
+  "internal/api/handlers/management/auth_files_provider_oauth.go": "src/internal/api/handlers/management/auth_files_provider_oauth.go",
+  "internal/api/handlers/management/container_session_affinity.go": "src/internal/api/handlers/management/container_session_affinity.go",
+  "internal/api/handlers/management/container_session_affinity_test.go": "src/internal/api/handlers/management/container_session_affinity_test.go",
+  "internal/runtime/executor/testdata/tool_search_disabled/dev_executor_golden.json": "src/internal/runtime/executor/testdata/tool_search_disabled/dev_executor_golden.json"
 }

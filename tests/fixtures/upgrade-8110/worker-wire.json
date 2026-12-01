@@ -1,0 +1,350 @@
+{
+  "coverage": "native OAuth methods plus actual providerTransport; not full broker/container boot or official upstream",
+  "final_model_requests": [
+    {
+      "method": "POST",
+      "host": "api.anthropic.com",
+      "path": "/v1/messages",
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Accept-Encoding": [
+          "gzip, deflate, br, zstd"
+        ],
+        "Anthropic-Dangerous-Direct-Browser-Access": [
+          "true"
+        ],
+        "Anthropic-Version": [
+          "2023-06-01"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Content-Length": [
+          "76"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "claude-cli/2.1.331 (external, sdk-cli)"
+        ],
+        "X-App": [
+          "cli"
+        ],
+        "X-Stainless-Arch": [
+          "arm64"
+        ],
+        "X-Stainless-Lang": [
+          "js"
+        ],
+        "X-Stainless-Os": [
+          "Linux"
+        ],
+        "X-Stainless-Package-Version": [
+          "0.128.0"
+        ],
+        "X-Stainless-Runtime": [
+          "node"
+        ],
+        "X-Stainless-Runtime-Version": [
+          "v26.12.1"
+        ]
+      },
+      "body_sha256": "8ee6f2eed55688686cf88c8f809339cfb29eb1d6ecba49735607e826a0aefbd7",
+      "connection_close": false
+    },
+    {
+      "method": "POST",
+      "host": "api.anthropic.com",
+      "path": "/v1/messages/count_tokens",
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Accept-Encoding": [
+          "gzip, deflate, br, zstd"
+        ],
+        "Anthropic-Dangerous-Direct-Browser-Access": [
+          "true"
+        ],
+        "Anthropic-Version": [
+          "2023-06-01"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Content-Length": [
+          "76"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "claude-cli/2.1.331 (external, sdk-cli)"
+        ],
+        "X-App": [
+          "cli"
+        ],
+        "X-Stainless-Arch": [
+          "arm64"
+        ],
+        "X-Stainless-Lang": [
+          "js"
+        ],
+        "X-Stainless-Os": [
+          "Linux"
+        ],
+        "X-Stainless-Package-Version": [
+          "0.128.0"
+        ],
+        "X-Stainless-Runtime": [
+          "node"
+        ],
+        "X-Stainless-Runtime-Version": [
+          "v26.12.1"
+        ]
+      },
+      "body_sha256": "8ee6f2eed55688686cf88c8f809339cfb29eb1d6ecba49735607e826a0aefbd7",
+      "connection_close": false
+    }
+  ],
+  "native_model_fallback": [
+    {
+      "method": "POST",
+      "host": "127.0.0.1:42089",
+      "path": "/v1/messages?beta=true",
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "Accept-Encoding": [
+          "gzip, deflate, br, zstd"
+        ],
+        "Anthropic-Version": [
+          "2023-06-01"
+        ],
+        "Authorization": [
+          "Bearer fixture-api-key"
+        ],
+        "Content-Length": [
+          "153"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "CLIProxyAPI/8.1.1"
+        ]
+      },
+      "body_sha256": "f989c3d3de69749dd4c966e7e15744733598ebf2e1f72f4e8064669ba3142151",
+      "connection_close": false
+    }
+  ],
+  "network": "Docker network none, loopback HTTPS fixture only",
+  "oauth_requests": [
+    {
+      "method": "POST",
+      "host": "platform.claude.com",
+      "path": "/v1/oauth/token",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "Content-Length": [
+          "222"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "axios/1.15.2"
+        ]
+      },
+      "body_sha256": "0ab2b9d7cf702de2e00061eb9fa93af794d5109956bcf435b0a1f646a44ce97e",
+      "grant_type": "authorization_code",
+      "connection_close": false
+    },
+    {
+      "method": "GET",
+      "host": "api.anthropic.com",
+      "path": "/api/oauth/profile",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Cache-Control": [
+          "no-cache"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "claude-code/2.1.331"
+        ]
+      },
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "connection_close": false
+    },
+    {
+      "method": "GET",
+      "host": "api.anthropic.com",
+      "path": "/api/oauth/claude_cli/roles",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "User-Agent": [
+          "claude-code/2.1.331"
+        ]
+      },
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "connection_close": false
+    },
+    {
+      "method": "POST",
+      "host": "platform.claude.com",
+      "path": "/v1/oauth/token",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "Content-Length": [
+          "213"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "axios/1.15.2"
+        ]
+      },
+      "body_sha256": "a2d06c126a5bcd15de41a59e1cb7c0a697c0f96907f547abe1649bb02d4679d6",
+      "grant_type": "refresh_token",
+      "connection_close": false
+    },
+    {
+      "method": "GET",
+      "host": "api.anthropic.com",
+      "path": "/api/oauth/profile",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Cache-Control": [
+          "no-cache"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "claude-code/2.1.331"
+        ]
+      },
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "connection_close": false
+    },
+    {
+      "method": "GET",
+      "host": "api.anthropic.com",
+      "path": "/api/oauth/profile",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Cache-Control": [
+          "no-cache"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "claude-code/2.1.331"
+        ]
+      },
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "connection_close": false
+    },
+    {
+      "method": "GET",
+      "host": "api.anthropic.com",
+      "path": "/api/oauth/usage?cedar_ember=1&skip_spend=1",
+      "headers": {
+        "Accept": [
+          "application/json, text/plain, */*"
+        ],
+        "Accept-Encoding": [
+          "gzip, compress, deflate, br"
+        ],
+        "Anthropic-Beta": [
+          "oauth-2025-04-20"
+        ],
+        "Authorization": [
+          "Bearer fixture-access"
+        ],
+        "Connection": [
+          "keep-alive"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "User-Agent": [
+          "claude-cli/2.1.331 (external, sdk-cli)"
+        ]
+      },
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "connection_close": false
+    }
+  ],
+  "policy_single_source": true,
+  "real_accounts_used": false
+}

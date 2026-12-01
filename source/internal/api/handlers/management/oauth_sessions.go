@@ -50,30 +50,29 @@ type oauthRecoveryTarget struct {
 }
 
 type oauthSession struct {
-	overviewSavedName string // Display-only receipt for successful non-targeted saves.
-	Provider          string
-	Status            string
-	Source            string
-	ProxyURL          string
-	Metadata          map[string]any
-	SIWC              *siwcBindSession
-	Target            *oauthRecoveryTarget
-	AuthID            string
-	SavedGrantHash    string
-	Saved             bool
-	Adopted           bool
-	BaselineExisted   bool
-	BaselineVersion   uint64
-	BaselineEpoch     uint64
-	AdoptedVersion    uint64
-	AdoptedEpoch      uint64
-	AdoptError        string
-	VerifyError       string
-	Committing        bool
-	SIWCCommitting    bool
-	Completed         bool
-	CreatedAt         time.Time
-	ExpiresAt         time.Time
+	Provider        string
+	Status          string
+	Source          string
+	ProxyURL        string
+	Metadata        map[string]any
+	SIWC            *siwcBindSession
+	Target          *oauthRecoveryTarget
+	AuthID          string
+	SavedGrantHash  string
+	Saved           bool
+	Adopted         bool
+	BaselineExisted bool
+	BaselineVersion uint64
+	BaselineEpoch   uint64
+	AdoptedVersion  uint64
+	AdoptedEpoch    uint64
+	AdoptError      string
+	VerifyError     string
+	Committing      bool
+	SIWCCommitting  bool
+	Completed       bool
+	CreatedAt       time.Time
+	ExpiresAt       time.Time
 }
 
 type oauthSessionStore struct {

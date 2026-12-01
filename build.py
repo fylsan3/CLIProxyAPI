@@ -87,7 +87,7 @@ def build_central(arch, output):
  with tempfile.TemporaryDirectory(prefix='cpa-central-build-') as folder:
   overlay=Path(folder)/'overlay.json'
   overlay.write_text(json.dumps({'Replace':{str(SOURCE/k):str(ROOT/v) for k,v in mapping.items()}}))
-  run([str(TOOL/'go/bin/go'),'build','-mod=readonly','-p','2','-overlay',str(overlay),'-ldflags','-s -w -X main.Version=8.1.1-container-native7','-o',str(output),'./cmd/server'],env,SOURCE)
+  run([str(TOOL/'go/bin/go'),'build','-mod=readonly','-p','2','-overlay',str(overlay),'-ldflags','-s -w -X main.Version=8.1.10-codex-candidate1','-o',str(output),'./cmd/server'],env,SOURCE)
  print(json.dumps({'central_binary':str(output),'sha256':digest(output),'architecture':arch,'worker_or_image_rebuilt':False}),flush=True)
 
 def build(images=True, runtime_base=None, fixture_base=None, arch="arm64"):
@@ -110,7 +110,7 @@ def build(images=True, runtime_base=None, fixture_base=None, arch="arm64"):
  def compile(system,out,args,tags=False,overlay_path=None):
   env['GOOS']=system
   cmd=[str(TOOL/'go/bin/go'),'build','-mod=readonly','-p','2','-overlay',str(overlay_path or ROOT/'overlay.json'),'-o',str(out)]
-  cmd+=['-ldflags','-s -w'+(' -X main.Version=8.1.1-container-native7' if args==['./cmd/server'] else '')]
+  cmd+=['-ldflags','-s -w'+(' -X main.Version=8.1.10-codex-candidate1' if args==['./cmd/server'] else '')]
   if tags:cmd+=['-tags','cpa_offline']
   run(cmd+args,env,SOURCE);print('Built',out.relative_to(ROOT),flush=True)
  compile('linux',ROOT/'image/worker',[str(SOURCE/'cmd/server/offline_worker_entry.go'),str(SOURCE/'cmd/server/offline_refresh_controller.go'),str(SOURCE/'cmd/server/offline_sample_capture.go'),str(SOURCE/'cmd/server/offline_account_info.go'),str(SOURCE/'cmd/server/offline_http_archive.go'),str(SOURCE/'cmd/server/offline_header_policy.go'),str(SOURCE/'cmd/server/offline_network.go'),str(SOURCE/'cmd/server/offline_capture_session.go')],True)
@@ -153,7 +153,7 @@ def build(images=True, runtime_base=None, fixture_base=None, arch="arm64"):
   if mutable_sample(str(p.relative_to(ROOT))):continue
   if p.name=='release-manifest.json':continue
   files[str(p.relative_to(ROOT))]=digest(p)
- (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'container-native7-transfer1','architecture':arch,'build_runtime_base':runtime_base or base['id'],'published':False,'images':{k:base[k] for k in ['id','tls_test','tls_fixture']},'manual_overrides_unchanged':False,'container_derived_headers':['X-Stainless-OS','X-Stainless-Arch'],'other_manual_overrides_unchanged':True,'files':files},indent=2)+'\n')
+ (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'8.1.10-codex-candidate1','architecture':arch,'build_runtime_base':runtime_base or base['id'],'published':False,'images':{k:base[k] for k in ['id','tls_test','tls_fixture']},'manual_overrides_unchanged':False,'container_derived_headers':['X-Stainless-OS','X-Stainless-Arch'],'other_manual_overrides_unchanged':True,'files':files},indent=2)+'\n')
  print('Unified build complete; production not modified.',flush=True)
 
 def build_transfer():
@@ -169,7 +169,7 @@ def build_transfer():
   if not p.is_file() or any(x in rel.parts for x in ['evidence','tests','tls-fixture','__pycache__','.git','.build-tools','artifacts']):continue
   if p.name in ('release-manifest.json','ACCOUNT_TRANSFER_STATUS_CN.md') or mutable_sample(str(rel)):continue
   files[str(rel)]=digest(p)
- (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'container-native7-transfer1','architecture':info.get('architecture','arm64'),'published':False,'images':{k:info[k] for k in ('id','tls_test','tls_fixture')},'files':files},indent=2)+'\n')
+ (ROOT/'release-manifest.json').write_text(json.dumps({'candidate':'8.1.10-codex-candidate1','architecture':info.get('architecture','arm64'),'published':False,'images':{k:info[k] for k in ('id','tls_test','tls_fixture')},'files':files},indent=2)+'\n')
  print('Migration candidate sealed; not deployed.',flush=True)
 
 

@@ -25,12 +25,18 @@ def remind_linked_review(root,entry):
 
 def verify_source(root):
     source=root/'source'
-    expected=json.loads((root/'source-inputs.json').read_text())['files']
+    manifest=json.loads((root/'source-inputs.json').read_text())
+    expected=manifest['files']
     actual={str(p.relative_to(source)):hashlib.sha256(p.read_bytes()).hexdigest()
             for p in source.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
     if actual!=expected:
         changed=sorted(k for k in actual.keys()|expected.keys() if actual.get(k)!=expected.get(k))
         raise ValueError('frozen_source_changed: '+', '.join(changed[:8]))
+    for name in manifest.get('retained_baselines',[]):
+        baseline=(root/name).resolve()
+        if not baseline.is_relative_to((root/'baselines').resolve()):
+            raise ValueError('invalid_baseline_path')
+        verify_baseline(baseline)
     mapping=json.loads((root/'overlay-inputs.json').read_text())
     for name,target in mapping.items():
         if Path(name).is_absolute() or '..' in Path(name).parts:
@@ -39,3 +45,9 @@ def verify_source(root):
         if not path.is_relative_to((root/'src').resolve()) or not path.is_file():
             raise ValueError('external_overlay_input')
     return len(actual)
+
+def verify_baseline(root):
+    expected=json.loads((root/'source-inputs.json').read_text())['files']
+    actual={str(p.relative_to(root/'source')):hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in (root/'source').rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+    if actual!=expected:raise ValueError('retained_baseline_changed: '+str(root))

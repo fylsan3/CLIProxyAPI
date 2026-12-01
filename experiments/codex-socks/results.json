@@ -1,0 +1,254 @@
+{
+  "environment": {
+    "platform": "Linux-6.8.0-117-generic-aarch64-with-glibc2.39",
+    "network": "none",
+    "accounts": "synthetic only",
+    "central_guard": "production copy",
+    "bridge_guard": "Landlock allows proxy ports 19081/19082 only; UDP/raw denied"
+  },
+  "idle": {
+    "before": {
+      "rss_kib": 5272,
+      "peak_kib": 5272,
+      "cpu_seconds": 0.01,
+      "fds": 8,
+      "socket_fds": 3
+    },
+    "after": {
+      "rss_kib": 5272,
+      "peak_kib": 5272,
+      "cpu_seconds": 0.01,
+      "fds": 8,
+      "socket_fds": 3
+    },
+    "seconds": 5,
+    "cpu_delta": 0.0
+  },
+  "central-blocks-direct": {
+    "exit": 0,
+    "values": [
+      {
+        "tcp4": "dial tcp4 127.0.0.1:18443: connect: permission denied",
+        "tcp6": "dial tcp6 [::1]:18443: connect: permission denied",
+        "udp4": "dial udp4 127.0.0.1:18443: socket: permission denied",
+        "udp6": "dial udp6 [::1]:18443: socket: permission denied"
+      }
+    ]
+  },
+  "bridge-blocks-direct": {
+    "exit": 0,
+    "values": [
+      {
+        "tcp4": "dial tcp4 127.0.0.1:18443: connect: permission denied",
+        "tcp6": "dial tcp6 [::1]:18443: connect: permission denied",
+        "udp4": "dial udp4 127.0.0.1:18443: socket: permission denied",
+        "udp6": "dial udp6 [::1]:18443: socket: permission denied"
+      }
+    ]
+  },
+  "A-basic": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "<nil>",
+        "ok": true,
+        "path": "/"
+      },
+      {
+        "error": "<nil>",
+        "ok": true,
+        "path": "/stream"
+      },
+      {
+        "error": "<nil>",
+        "ok": true,
+        "path": "/upload"
+      }
+    ]
+  },
+  "B-basic": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "<nil>",
+        "ok": true,
+        "path": "/"
+      },
+      {
+        "error": "<nil>",
+        "ok": true,
+        "path": "/stream"
+      },
+      {
+        "error": "<nil>",
+        "ok": true,
+        "path": "/upload"
+      }
+    ]
+  },
+  "websocket": {
+    "exit": 0,
+    "values": [
+      {
+        "echo": "OK",
+        "upgrade": true
+      }
+    ]
+  },
+  "destination-denied": {
+    "exit": 0,
+    "values": [
+      {
+        "blocked": true
+      }
+    ]
+  },
+  "wrong-proxy-auth": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "Post \"https://fixture.invalid/\": bridge refused: PROXY_FAILED\n <nil>",
+        "ok": false
+      }
+    ]
+  },
+  "direct-10": {
+    "exit": 0,
+    "result": "{\"concurrency\":10,\"failed\":0,\"seconds\":5.010348082}\n",
+    "bridge_peak_rss_kib": 6080,
+    "client_peak_rss_kib": 7868,
+    "bridge_cpu_seconds": 0.0,
+    "bridge_peak_fds": 8
+  },
+  "bridge-10": {
+    "exit": 0,
+    "result": "{\"concurrency\":10,\"failed\":0,\"seconds\":5.012612396}\n",
+    "bridge_peak_rss_kib": 6452,
+    "client_peak_rss_kib": 7880,
+    "bridge_cpu_seconds": 0.019999999999999997,
+    "bridge_peak_fds": 28
+  },
+  "direct-100": {
+    "exit": 0,
+    "result": "{\"concurrency\":100,\"failed\":0,\"seconds\":5.084377928}\n",
+    "bridge_peak_rss_kib": 6452,
+    "client_peak_rss_kib": 14676,
+    "bridge_cpu_seconds": 0.0,
+    "bridge_peak_fds": 8
+  },
+  "bridge-100": {
+    "exit": 0,
+    "result": "{\"concurrency\":100,\"failed\":0,\"seconds\":5.075848583}\n",
+    "bridge_peak_rss_kib": 10884,
+    "client_peak_rss_kib": 14036,
+    "bridge_cpu_seconds": 0.010000000000000002,
+    "bridge_peak_fds": 208
+  },
+  "post_load": {
+    "rss_kib": 10912,
+    "peak_kib": 10912,
+    "cpu_seconds": 0.04,
+    "fds": 8,
+    "socket_fds": 3
+  },
+  "A-interrupted": {
+    "exit": 0,
+    "result": "{\"concurrency\":10,\"failed\":10,\"seconds\":0.467567896}\n"
+  },
+  "A-offline": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "Post \"https://fixture.invalid/\": bridge refused: PROXY_FAILED\n <nil>",
+        "ok": false
+      }
+    ],
+    "extra_upstream_requests": 0
+  },
+  "B-while-A-offline": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "<nil>",
+        "ok": true
+      }
+    ]
+  },
+  "A-recovered": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "<nil>",
+        "ok": true
+      }
+    ]
+  },
+  "bridge-offline": {
+    "exit": 0,
+    "values": [
+      {
+        "error": "Post \"https://fixture.invalid/\": dial unix /lab/out/B.sock: connect: connection refused",
+        "ok": false
+      }
+    ]
+  },
+  "socks-A-observations": {
+    "connections": 122,
+    "users": [
+      "A"
+    ],
+    "hosts": [
+      "fixture.invalid"
+    ],
+    "atyp": [
+      3
+    ]
+  },
+  "socks-B-observations": {
+    "connections": 2,
+    "users": [
+      "B"
+    ],
+    "hosts": [
+      "fixture.invalid"
+    ],
+    "atyp": [
+      3
+    ]
+  },
+  "socks-A-restarted-observations": {
+    "connections": 1,
+    "users": [
+      "A"
+    ],
+    "hosts": [
+      "fixture.invalid"
+    ],
+    "atyp": [
+      3
+    ]
+  },
+  "checks": {
+    "A-basic": true,
+    "B-basic": true,
+    "B-while-A-offline": true,
+    "A-recovered": true,
+    "wrong-proxy-auth": true,
+    "A-offline": true,
+    "bridge-offline": true,
+    "central-blocks-direct": true,
+    "bridge-blocks-direct": true,
+    "ws": true,
+    "deny-target": true,
+    "no-fallback": true,
+    "proxy-identity": true,
+    "remote-dns": true,
+    "direct-10": true,
+    "direct-100": true,
+    "bridge-10": true,
+    "bridge-100": true,
+    "post-load-sockets-released": true,
+    "inflight-interrupted": true
+  },
+  "passed": true
+}

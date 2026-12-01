@@ -1,0 +1,227 @@
+{
+  "base": "v8.1.1",
+  "target": "v8.1.10",
+  "production_changed": false,
+  "files": [
+    {
+      "path": "internal/runtime/executor/claude_executor_fast_error.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_execute.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_stream.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_request.go",
+      "status": "merged"
+    },
+    {
+      "path": "internal/runtime/executor/openai_compat_executor.go",
+      "status": "resolved-preserve-local-and-upstream"
+    },
+    {
+      "path": "internal/api/server_management.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/api/server_management_v8.go",
+      "status": "resolved-preserve-local-and-upstream"
+    },
+    {
+      "path": "internal/api/server_routes.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/api/handlers/management/local_fixture_job.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/oauth_sessions.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/api/handlers/management/local_acceptance.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/local_overview.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/auth_files_provider_oauth.go",
+      "status": "merged"
+    },
+    {
+      "path": "sdk/api/handlers/claude/code_handlers.go",
+      "status": "merged"
+    },
+    {
+      "path": "cmd/server/offline_worker_entry.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/auth/claude/offline_auth.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_refresh_controller.go",
+      "status": "local-only"
+    },
+    {
+      "path": "sdk/cliproxy/auth/offline_refresh.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/project_routes.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/server.go",
+      "status": "merged"
+    },
+    {
+      "path": "internal/api/handlers/management/console_channel.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/project_pool.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/project_refresh.go",
+      "status": "local-only"
+    },
+    {
+      "path": "sdk/cliproxy/auth/local_project_state.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/auth/claude/oauth_server.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/auth/claude/utls_transport.go",
+      "status": "preserved"
+    },
+    {
+      "path": "sdk/auth/claude.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/auth/claude/container_auth.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_tokens.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/util/container_http_headers.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/account_console.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/util/container_execution_config.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/runtime/executor/helps/container_sse.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_container.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/runtime/executor/helps/utls_client.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/api/handlers/management/container_socket.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/container_control_key.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_sample_capture.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_account_info.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/auth/claude/container_account.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/api/handlers/management/container_credentials.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/runtime/executor/helps/usage_helpers.go",
+      "status": "merged"
+    },
+    {
+      "path": "internal/runtime/executor/helps/container_usage.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_http_archive.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_header_policy.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_network.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/auth/claude/anthropic_auth.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/auth/claude/anthropic_auth_test.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/util/container_cooldown.go",
+      "status": "local-only"
+    },
+    {
+      "path": "cmd/server/offline_capture_session.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/accountheaders/policy.go",
+      "status": "local-only"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_cloaking.go",
+      "status": "merged"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_diagnostics_test.go",
+      "status": "preserved"
+    },
+    {
+      "path": "internal/runtime/executor/claude_executor_test.go",
+      "status": "merged"
+    },
+    {
+      "path": "internal/runtime/executor/claude_billing_policy_test.go",
+      "status": "local-only"
+    }
+  ]
+}

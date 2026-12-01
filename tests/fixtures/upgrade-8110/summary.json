@@ -1,0 +1,81 @@
+{
+  "upstream": "v8.1.10",
+  "candidate": "8.1.10-codex-candidate1",
+  "production_changed": false,
+  "real_accounts_used": false,
+  "platform": "linux/arm64",
+  "network": "none",
+  "cases": {
+    "claude-executor": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 387,
+      "failures": [],
+      "binary_sha256": "fdc7df59941bc590edc3ba6b00ba143850a2a2986621b906fa58540acdba6101"
+    },
+    "usage-and-stream": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 323,
+      "failures": [],
+      "binary_sha256": "d3690e07e3e1991f694ec05a411bbacc289e0874a5c478e66874b3b5a2f4e7ab"
+    },
+    "claude-auth": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 36,
+      "failures": [],
+      "binary_sha256": "474703e31e1b16733e31e10a15595094c31430c1bf4e239a75e21c9bd2adbd36"
+    },
+    "refresh-and-scheduling": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 533,
+      "failures": [],
+      "binary_sha256": "37eec0e1ac15b4c38ee05a104be89f8ff7edef5c224d2a30181b7d7c9102752d"
+    },
+    "container-affinity": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 1,
+      "failures": [],
+      "binary_sha256": "57d7a062dfd8fb79dae161794ed391fff6f070fd9c6f6ad35319fb0fca7ef4f4"
+    },
+    "management-v8": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 7,
+      "failures": [],
+      "binary_sha256": "87787564d2ea20ec8323954c047e90bb0cf22895b437be4910d73f2fdf773e42"
+    },
+    "claude-handler": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 41,
+      "failures": [],
+      "binary_sha256": "0b07e9751c2438868320493a887d5f6cab6b6e8dbbfb1fff6e9ff61a6a2e04b2"
+    },
+    "claude-to-chat": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 77,
+      "failures": [],
+      "binary_sha256": "ed7f021b847b8121a5d5ea56dcc09f950e14508846385cf73041f2b6a96d7ad3"
+    },
+    "claude-to-responses": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 225,
+      "failures": [],
+      "binary_sha256": "afcc4c3b4e77c4ac08c60439cb842ae0fe7b1a2af6e64a9ba0f18588199b1838"
+    },
+    "worker-wire": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 7,
+      "failures": [],
+      "binary_sha256": "a167f1f53b6c95002fd266a0c02f2ebb222d46c105037768de64e7976feacf0c"
+    }
+  },
+  "top_level_tests_passed": 1637
+}

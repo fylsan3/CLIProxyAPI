@@ -93,8 +93,6 @@ type claudeFastDirectResponseError struct {
 	credentialScoped bool
 }
 
-func (e *claudeFastDirectResponseError) IsUpstreamClaudeHTTPResponse() bool { return true }
-
 func (e *claudeFastDirectResponseError) Error() string {
 	if e == nil || e.response == nil {
 		return ""

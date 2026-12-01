@@ -1,4 +1,4 @@
-> 最新归档：见 [2026-11-27 编译、镜像与离线回归清单](releases/20261127-8e502d5a/README.md)。该记录对应隔离测试候选，不代表生产已更新。以下架构介绍含早期阶段说明，实际产物以归档清单为准。
+> 当前分支：CPA **8.1.10-codex-candidate1** 独立候选。见 [2026-12-01 升级验收与剩余开发](tests/UPGRADE_8110_ACCEPTANCE_CN.md)。已完成离线升级验证，未部署；Codex SOCKS 尚未接入正式调度。下面的 v8.1.1 描述和 [2026-11-27 清单](releases/20261127-8e502d5a/README.md) 为历史记录。
 
 # CPA container runtime — source snapshot
 

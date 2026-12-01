@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -319,13 +318,6 @@ func (s *Server) serveManagementControlPanel(c *gin.Context) {
 	filePath := managementasset.FilePath(s.configFilePath)
 	if strings.TrimSpace(filePath) == "" {
 		c.AbortWithStatus(http.StatusNotFound)
-		return
-	}
-
-	localPanel := filepath.Join(filepath.Dir(filePath), "management.local.html")
-	if info, err := os.Stat(localPanel); err == nil && info.Mode().IsRegular() {
-		c.Header("Cache-Control", "no-cache")
-		c.File(localPanel)
 		return
 	}
 

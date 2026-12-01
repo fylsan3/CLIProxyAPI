@@ -2,9 +2,12 @@ package api
 
 import (
 	"net/http"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/api/handlers/management"
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/api/handlers/managementv8"
+	coreauth "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/auth"
 )
 
 // registerManagementV8Routes defines the v8 contract independently of v0.
@@ -37,6 +40,21 @@ func (s *Server) registerManagementV8Routes() {
 	v8.GET("/server/latest-version", s.mgmt.GetLatestVersion)
 	v8.POST("/requests/api-call", s.mgmt.APICall)
 	v8.POST("/routing/cooldown/reset", s.mgmt.ContainerResetQuota)
+	mgmtV8 := s.mgmtV8
+	if mgmtV8 == nil {
+		var authMgr *coreauth.Manager
+		if s.handlers != nil {
+			authMgr = s.handlers.AuthManager
+		}
+		mgmtV8 = managementv8.NewHandler(authMgr)
+	}
+	v8.DELETE("/routing/session-affinity", func(c *gin.Context) {
+		if os.Getenv("CPA_CONTAINER_ROUTING") == "1" {
+			s.mgmt.ContainerDeleteSessionAffinity(c)
+			return
+		}
+		mgmtV8.DeleteSessionAffinity(c)
+	})
 	v8.GET("/routing/model-definitions/:channel", s.mgmt.GetStaticModelDefinitions)
 	v8.POST("/routing/model-definitions/refresh", s.mgmt.RefreshModelDefinitions)
 	v8.POST("/models/refresh", s.mgmt.RefreshModelDefinitions)
