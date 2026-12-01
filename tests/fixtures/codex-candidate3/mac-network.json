@@ -1,0 +1,9 @@
+{
+  "allowed": true,
+  "wrong_port": false,
+  "udp": false,
+  "sibling_unchanged": true,
+  "real_accounts_used": false,
+  "production_changed": false,
+  "actual_bridge_unix_admin": true
+}

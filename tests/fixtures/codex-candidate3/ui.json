@@ -1,0 +1,81 @@
+{
+  "passed": [
+    "expand-only-fetch",
+    "no-background-poll",
+    "proxy-save-secret-cleared",
+    "disable-and-bind",
+    "oauth-link-callback",
+    "claude-proxy-read-only",
+    "blocked-proxy-not-selectable",
+    "policy-denial-explained"
+  ],
+  "calls": [
+    {
+      "path": "/codex/accounts",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/proxies",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/proxies",
+      "method": "PUT"
+    },
+    {
+      "path": "/codex/accounts",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/proxies",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/accounts/status",
+      "method": "PATCH"
+    },
+    {
+      "path": "/codex/accounts",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/proxies",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/accounts/binding",
+      "method": "PATCH"
+    },
+    {
+      "path": "/codex/accounts",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/proxies",
+      "method": "GET"
+    },
+    {
+      "path": "/codex/oauth",
+      "method": "POST"
+    },
+    {
+      "path": "/codex/callback",
+      "method": "POST"
+    },
+    {
+      "path": "/snapshot",
+      "method": "GET"
+    },
+    {
+      "path": "/action",
+      "method": "POST"
+    },
+    {
+      "path": "/codex/proxies",
+      "method": "PUT"
+    }
+  ],
+  "errors": [],
+  "real_accounts_used": false,
+  "production_changed": false
+}

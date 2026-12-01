@@ -1,0 +1,12 @@
+{
+  "candidate": "8.1.10-codex-candidate3",
+  "published": false,
+  "artifacts": {
+    "central/cli-proxy-api": "e3e6147804bb6ffdcadc0607d16a023b703984d292ffed6825aa2ef3d20996fd",
+    "central/codex-bridge": "b945066c30957bf58b26e99ef0ee4b957edbabcb9e569b5e970d8248ab983784",
+    "central/cli-proxy-api-linux-arm64": "9e2f5f69f77358f127f5e75158ec3e767af29c8d2de31f9f1c0847911740bb18",
+    "central/codex-bridge-linux-arm64": "8e7dfcfecbec10637c2b9736ad0536bf00a4d3c8920721ca2bb4468c0223363e",
+    "central/cli-proxy-api-linux-amd64": "82bb133c1ee64e6f4db2d0bd4eea7e1110dade533dd48982c44e26c126c7dfa0",
+    "central/codex-bridge-linux-amd64": "dcefd685eed3b6421d64d9819236fb215ede6afeb0c8847140fbd36ab10c9300"
+  }
+}

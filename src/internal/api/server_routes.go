@@ -49,6 +49,7 @@ const codexAlphaSearchSourceFormat = "codex-alpha-search"
 // setupRoutes configures the API routes for the server.
 // It defines the endpoints and associates them with their respective handlers.
 func (s *Server) setupRoutes() {
+	s.engine.Use(codexBridgeAdvancedGate)
 	healthzHandler := func(c *gin.Context) {
 		if c.Request.Method == http.MethodHead {
 			c.Status(http.StatusOK)
@@ -78,26 +79,7 @@ func (s *Server) setupRoutes() {
 			c.AbortWithStatus(404)
 		}
 	})
-	codexAPI.Use(func(c *gin.Context) {
-		if c.Request.Method == http.MethodPost {
-			body, err := handlers.ReadRequestBody(c)
-			if err != nil || !util.NativeCodexModel(ojson.GetBytesNoCopy(body, "model").String()) {
-				c.AbortWithStatusJSON(400, gin.H{"error": "codex_model_required"})
-				return
-			}
-			c.Request.Body = io.NopCloser(bytes.NewReader(body))
-			c.Request.ContentLength = int64(len(body))
-			c.Request.Header.Del("Content-Encoding")
-			c.Request.Header.Del("Content-Length")
-		}
-		if !codexbridge.AcquireTask() {
-			c.Header("Retry-After", "1")
-			c.AbortWithStatusJSON(429, gin.H{"error": "codex_capacity_reached"})
-			return
-		}
-		defer codexbridge.ReleaseTask()
-		c.Next()
-	})
+	codexAPI.Use(codexBridgeAdmission)
 	codexAPI.POST("/responses", openaiResponsesHandlers.Responses)
 	codexAPI.POST("/responses/compact", openaiResponsesHandlers.Compact)
 	codexAPI.GET("/responses", openaiResponsesHandlers.ResponsesWebsocket)
@@ -171,7 +153,7 @@ func (s *Server) setupRoutes() {
 
 	// Codex CLI direct route aliases (chatgpt_base_url compatible)
 	codexDirect := s.engine.Group("/backend-api/codex")
-	codexDirect.Use(AuthMiddleware(s.accessManager))
+	codexDirect.Use(AuthMiddleware(s.accessManager), codexBridgeAdmission)
 	{
 		codexDirect.GET("/responses", openaiResponsesHandlers.ResponsesWebsocket)
 		codexDirect.POST("/responses", openaiResponsesHandlers.Responses)

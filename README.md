@@ -1,4 +1,4 @@
-> 当前分支：CPA **8.1.10-codex-candidate2** 独立候选。Codex 原生授权、刷新、模型 HTTP 和 SOCKS 桥接已完成离线联调，未发布。见 [新增链路验收](tests/CODEX_BRIDGE_ACCEPTANCE_CN.md) 和 [运行说明及待办](docs/CODEX_SOCKS_CANDIDATE_CN.md)。[candidate1 升级报告](tests/UPGRADE_8110_ACCEPTANCE_CN.md) 及下方 v8.1.1 描述为历史记录。
+> 当前分支：CPA **8.1.10-codex-candidate3** 独立候选，未发布。新增安装/出口限制、原生 WebSocket 和管理交互验收；Mac 公网严格隔离与目标机启动验收仍待完成。见 [本轮报告](tests/CODEX_CANDIDATE3_ACCEPTANCE_CN.md)、[安装设计](codex_deploy/README_CN.md) 和 [当前限制](docs/CODEX_SOCKS_CANDIDATE_CN.md)。下方旧版本描述为历史记录。
 
 # CPA container runtime — source snapshot
 

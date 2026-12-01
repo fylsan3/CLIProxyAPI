@@ -9,6 +9,8 @@ RUN=ROOT/'run'; RUN.mkdir(exist_ok=True)
 requests=[]; tunnels=[]; children=[]; logs=[]; checks=[]
 key='fictional-management-key-only'
 hold_release=threading.Event();hold_started=[]
+from codex_ws_fixture import accept as accept_ws, receive as receive_ws, send_frame
+ws_events=[];ws_closed=[]
 
 def memory(pid):
     values={}
@@ -24,6 +26,24 @@ def jwt():
 
 class Upstream(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args): pass
+    def do_GET(self):
+        if self.headers.get('Upgrade','').lower()!='websocket':self.send_error(404);return
+        accept_ws(self)
+        requests.append({'path':self.path,'headers':dict(self.headers),'transport':'websocket'})
+        try:
+            while True:
+                opcode,raw=receive_ws(self.rfile)
+                if opcode==8:break
+                if opcode==9:send_frame(self.connection,raw,opcode=10);continue
+                event=json.loads(raw);ws_events.append(event)
+                if b'fixture cancel' in raw:continue
+                rid='resp_ws_'+str(len(ws_events))
+                response={'id':rid,'object':'response','status':'completed','model':'gpt-6-sol','output':[{'type':'message','role':'assistant','content':[{'type':'output_text','text':'WS_FIXTURE_OK'}]}],'usage':{'input_tokens':1,'output_tokens':1,'total_tokens':2}}
+                send_frame(self.connection,{'type':'response.created','response':{'id':rid,'object':'response','status':'in_progress','output':[]}})
+                send_frame(self.connection,{'type':'response.output_text.delta','delta':'WS_FIXTURE_OK','response_id':rid,'output_index':0,'content_index':0})
+                send_frame(self.connection,{'type':'response.completed','response':response})
+        except (OSError,EOFError):pass
+        finally:ws_closed.append(1);self.close_connection=True
     def do_POST(self):
         body=self.rfile.read(int(self.headers.get('Content-Length',0)))
         if b'fixture hold' in body:
@@ -33,7 +53,7 @@ class Upstream(http.server.BaseHTTPRequestHandler):
             data={'access_token':'fixture-access','refresh_token':'fixture-refresh','id_token':jwt(),'expires_in':86400,'token_type':'Bearer'}
             payload=json.dumps(data).encode();kind='application/json'
         else:
-            data={'type':'response.completed','response':{'id':'resp_fixture','object':'response','status':'completed','model':'gpt-5.4','output':[{'type':'message','role':'assistant','content':[{'type':'output_text','text':'CODEX_FIXTURE_OK'}]}],'usage':{'input_tokens':1,'output_tokens':1,'total_tokens':2}}}
+            data={'type':'response.completed','response':{'id':'resp_fixture','object':'response','status':'completed','model':'gpt-5.4','output':[{'type':'message','role':'assistant','content':[{'type':'output_text','text':('X'*(2<<20) if b'fixture large' in body else 'CODEX_FIXTURE_OK')}]}],'usage':{'input_tokens':1,'output_tokens':1,'total_tokens':2}}}
             payload=('event: response.completed\ndata: '+json.dumps(data)+'\n\n').encode();kind='text/event-stream'
         self.send_response(200);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload)
 
@@ -132,46 +152,49 @@ try:
     accounts=wait(lambda:json.loads(call('/v8/management/codex/accounts')[1])['accounts']);name=accounts[0]['name'];auth_index=accounts[0]['auth_index'];assert accounts[0]['proxy_id']=='a';checks.append('oauth-code-exchange-saved-binding')
     assert any(x['host']=='auth.openai.com' for x in tunnels)
     models=wait(lambda:json.loads(call('/codex/v1/models')[1]).get('data'));model=next(x['id'] for x in models if x['id']=='gpt-6-sol')
-    def codex():return call('/v1/responses',{'model':model,'input':'fixture greeting','stream':False})
-    code,body=codex();assert code==200 and b'CODEX_FIXTURE_OK' in body,(code,body);checks.append('central-native-codex-model-through-socks')
-    def claude():return call('/v1/messages',{'model':'test-project-shared','messages':[{'role':'user','content':'fixture'}],'max_tokens':8})
-    code,body=claude();assert code==200 and b'CLAUDE_FIXTURE_OK' in body,(code,body);checks.append('claude-container-route-intact')
-    code,body=call('/codex/v1/responses',{'model':model,'input':'fixture stream','stream':True});assert code==200 and b'CODEX_FIXTURE_OK' in body,(code,body);checks.append('dedicated-codex-stream-complete')
-    results=[]
-    def held_request(): results.append(call('/codex/v1/responses',{'model':model,'input':'fixture hold','stream':False}))
-    holders=[threading.Thread(target=held_request,daemon=True) for _ in range(8)]
-    for t in holders:t.start()
-    wait(lambda:len(hold_started)==8)
-    memory_active={'central':memory(central.pid),'bridge':memory(bridge.pid)}
-    assert call('/codex/v1/responses',{'model':model,'input':'overflow','stream':False})[0]==429
-    assert claude()[0]==200
-    hold_release.set()
-    for t in holders:t.join(20)
-    assert len(results)==8 and all(code==200 and b'CODEX_FIXTURE_OK' in body for code,body in results)
-    checks.append('eight-codex-tasks-limit-claude-responsive-all-replies-complete')
-    assert call('/codex/v1/responses',{'model':'claude-fixture','input':'must not route'})[0]==400
-    checks.append('dedicated-http-namespace-rejects-other-providers')
-    before=len(requests);proxy['enabled']=False;assert call('/v8/management/codex/proxies',proxy,'PUT')[0]==200
-    code,_=codex();assert code>=400 and len(requests)==before;code,body=claude();assert code==200 and b'CLAUDE_FIXTURE_OK' in body;checks.append('disabled-codex-no-fallback-claude-continues')
-    proxy['enabled']=True;assert call('/v8/management/codex/proxies',proxy,'PUT')[0]==200
-    assert call('/v0/management/reset-quota',{'auth_index':auth_index})[0]==200
-    bridge.terminate();bridge.wait(5);before=len(requests);code,_=codex();assert code>=400 and len(requests)==before;assert claude()[0]==200;checks.append('bridge-stop-no-fallback-claude-continues')
-    bridge=spawn('bridge-restart',[str(ROOT/'bridge'),'-state-dir',str(RUN/'proxy-state'),'-socket-dir',str(sockets)])
-    wait(lambda:call('/v8/management/codex/proxies')[0]==200)
-    assert call('/v0/management/reset-quota',{'auth_index':auth_index})[0]==200
-    # Refresh and cooldown reset are distinct native operations.
-    code,body=call('/v8/management/credentials/refresh',{'name':name});assert code==200,(code,body);checks.append('native-refresh-through-socks')
-    code,body=codex();assert code==200 and b'CODEX_FIXTURE_OK' in body,(code,body);checks.append('bridge-restart-persisted-proxy')
-    assert call('/v8/management/codex/accounts/status',{'name':name,'disabled':True},'PATCH')[0]==200
-    assert codex()[0]>=400 and claude()[0]==200
-    assert call('/v8/management/codex/accounts/status',{'name':name,'disabled':False},'PATCH')[0]==200
-    wait(lambda:json.loads(call('/codex/v1/models')[1]).get('data'))
-    assert codex()[0]==200
-    checks.append('native-account-disable-enable-claude-unaffected')
-    assert all(x['atyp']==3 for x in tunnels)
-    footprint={'central':memory(central.pid),'bridge':memory(bridge.pid)}
-    result={'memory_start':memory_start,'memory_eight_tasks':memory_active,'memory_after_fixture':footprint,'passed':checks,'production_changed':False,'real_accounts_used':False,'central_guard':'unchanged Landlock TCP deny + seccomp UDP/raw deny','network':'none','tunnels':tunnels,'requests':requests}
-    (ROOT/'result.json').write_text(json.dumps(result,indent=2));print(json.dumps({'passed':checks}),flush=True)
+    if os.getenv('CODEX_EXTENDED')=='1':
+        exec((ROOT/'extended.py').read_text(),globals())
+    else:
+        def codex():return call('/v1/responses',{'model':model,'input':'fixture greeting','stream':False})
+        code,body=codex();assert code==200 and b'CODEX_FIXTURE_OK' in body,(code,body);checks.append('central-native-codex-model-through-socks')
+        def claude():return call('/v1/messages',{'model':'test-project-shared','messages':[{'role':'user','content':'fixture'}],'max_tokens':8})
+        code,body=claude();assert code==200 and b'CLAUDE_FIXTURE_OK' in body,(code,body);checks.append('claude-container-route-intact')
+        code,body=call('/codex/v1/responses',{'model':model,'input':'fixture stream','stream':True});assert code==200 and b'CODEX_FIXTURE_OK' in body,(code,body);checks.append('dedicated-codex-stream-complete')
+        results=[]
+        def held_request(): results.append(call('/codex/v1/responses',{'model':model,'input':'fixture hold','stream':False}))
+        holders=[threading.Thread(target=held_request,daemon=True) for _ in range(8)]
+        for t in holders:t.start()
+        wait(lambda:len(hold_started)==8)
+        memory_active={'central':memory(central.pid),'bridge':memory(bridge.pid)}
+        assert call('/codex/v1/responses',{'model':model,'input':'overflow','stream':False})[0]==429
+        assert claude()[0]==200
+        hold_release.set()
+        for t in holders:t.join(20)
+        assert len(results)==8 and all(code==200 and b'CODEX_FIXTURE_OK' in body for code,body in results)
+        checks.append('eight-codex-tasks-limit-claude-responsive-all-replies-complete')
+        assert call('/codex/v1/responses',{'model':'claude-fixture','input':'must not route'})[0]==400
+        checks.append('dedicated-http-namespace-rejects-other-providers')
+        before=len(requests);proxy['enabled']=False;assert call('/v8/management/codex/proxies',proxy,'PUT')[0]==200
+        code,_=codex();assert code>=400 and len(requests)==before;code,body=claude();assert code==200 and b'CLAUDE_FIXTURE_OK' in body;checks.append('disabled-codex-no-fallback-claude-continues')
+        proxy['enabled']=True;assert call('/v8/management/codex/proxies',proxy,'PUT')[0]==200
+        assert call('/v0/management/reset-quota',{'auth_index':auth_index})[0]==200
+        bridge.terminate();bridge.wait(5);before=len(requests);code,_=codex();assert code>=400 and len(requests)==before;assert claude()[0]==200;checks.append('bridge-stop-no-fallback-claude-continues')
+        bridge=spawn('bridge-restart',[str(ROOT/'bridge'),'-state-dir',str(RUN/'proxy-state'),'-socket-dir',str(sockets)])
+        wait(lambda:call('/v8/management/codex/proxies')[0]==200)
+        assert call('/v0/management/reset-quota',{'auth_index':auth_index})[0]==200
+        # Refresh and cooldown reset are distinct native operations.
+        code,body=call('/v8/management/credentials/refresh',{'name':name});assert code==200,(code,body);checks.append('native-refresh-through-socks')
+        code,body=codex();assert code==200 and b'CODEX_FIXTURE_OK' in body,(code,body);checks.append('bridge-restart-persisted-proxy')
+        assert call('/v8/management/codex/accounts/status',{'name':name,'disabled':True},'PATCH')[0]==200
+        assert codex()[0]>=400 and claude()[0]==200
+        assert call('/v8/management/codex/accounts/status',{'name':name,'disabled':False},'PATCH')[0]==200
+        wait(lambda:json.loads(call('/codex/v1/models')[1]).get('data'))
+        assert codex()[0]==200
+        checks.append('native-account-disable-enable-claude-unaffected')
+        assert all(x['atyp']==3 for x in tunnels)
+        footprint={'central':memory(central.pid),'bridge':memory(bridge.pid)}
+        result={'memory_start':memory_start,'memory_eight_tasks':memory_active,'memory_after_fixture':footprint,'passed':checks,'production_changed':False,'real_accounts_used':False,'central_guard':'unchanged Landlock TCP deny + seccomp UDP/raw deny','network':'none','tunnels':tunnels,'requests':requests}
+        (ROOT/'result.json').write_text(json.dumps(result,indent=2));print(json.dumps({'passed':checks}),flush=True)
 finally:
     for p in reversed(children):
         if p.poll() is None:

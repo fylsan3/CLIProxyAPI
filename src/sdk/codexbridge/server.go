@@ -32,7 +32,11 @@ type Server struct {
 	active  map[string]map[net.Conn]struct{}
 	// Only exact upstream host:port pairs may cross the bridge.
 	Allowed map[string]bool
-	limit   chan struct{}
+	// Optional immutable installation policy, keyed by SOCKS IP:port.
+	Endpoints map[string]bool
+	// A shared socket group permits a distinct central service user.
+	SocketGID *int
+	limit     chan struct{}
 }
 
 func NewServer(stateDir string) (*Server, error) {
@@ -118,7 +122,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		rows := []map[string]any{}
 		for id, p := range s.proxies {
 			u, _ := url.Parse(p.URL)
-			rows = append(rows, map[string]any{"id": id, "endpoint": u.Scheme + "://" + u.Host, "enabled": p.Enabled, "max_connections": p.MaxConnections, "active_connections": len(s.active[id]), "has_credentials": u.User != nil, "reference": Scheme + "://" + id})
+			rows = append(rows, map[string]any{"id": id, "endpoint": u.Scheme + "://" + u.Host, "enabled": p.Enabled, "allowed_by_installation": s.endpointAllowed(p), "max_connections": p.MaxConnections, "active_connections": len(s.active[id]), "has_credentials": u.User != nil, "reference": Scheme + "://" + id})
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"proxies": rows, "connection_limit": cap(s.limit)})
 		return
@@ -154,6 +158,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if validateProxy(p) != nil {
 			http.Error(w, `{"error":"socks_requires_literal_ip_port_and_valid_limit"}`, 400)
+			return
+		}
+		if p.Enabled && !s.endpointAllowed(p) {
+			http.Error(w, `{"error":"socks_endpoint_not_in_installation_policy"}`, 403)
 			return
 		}
 		if _, exists := next[p.ID]; !exists && len(next) >= 128 {
@@ -195,7 +203,7 @@ func (s *Server) Handle(ctx context.Context, c net.Conn) {
 	}
 	s.mu.Lock()
 	p, ok := s.proxies[req.Proxy]
-	if !ok || !p.Enabled || len(s.active[req.Proxy]) >= p.MaxConnections {
+	if !ok || !p.Enabled || !s.endpointAllowed(p) || len(s.active[req.Proxy]) >= p.MaxConnections {
 		s.mu.Unlock()
 		_, _ = c.Write([]byte{1})
 		return
@@ -253,6 +261,14 @@ func (s *Server) Run(ctx context.Context, dir string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
+	if s.SocketGID != nil {
+		if err := os.Chown(dir, -1, *s.SocketGID); err != nil {
+			return err
+		}
+		if err := os.Chmod(dir, 0750); err != nil {
+			return err
+		}
+	}
 	listen := func(name string) (net.Listener, error) {
 		path := filepath.Join(dir, name)
 		if info, err := os.Lstat(path); err == nil {
@@ -270,6 +286,12 @@ func (s *Server) Run(ctx context.Context, dir string) error {
 		l, err := net.Listen("unix", path)
 		if err == nil {
 			err = os.Chmod(path, 0600)
+			if err == nil && s.SocketGID != nil {
+				err = os.Chown(path, -1, *s.SocketGID)
+				if err == nil {
+					err = os.Chmod(path, 0660)
+				}
+			}
 			if err != nil {
 				_ = l.Close()
 			}

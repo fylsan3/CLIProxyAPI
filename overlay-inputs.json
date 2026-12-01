@@ -73,5 +73,8 @@
   "sdk/codexbridge/bridge_test.go": "src/sdk/codexbridge/bridge_test.go",
   "sdk/codexbridge/admission.go": "src/sdk/codexbridge/admission.go",
   "sdk/cliproxy/service_auth.go": "src/sdk/cliproxy/service_auth.go",
-  "sdk/cliproxy/codex_bridge_registration_test.go": "src/sdk/cliproxy/codex_bridge_registration_test.go"
+  "sdk/cliproxy/codex_bridge_registration_test.go": "src/sdk/cliproxy/codex_bridge_registration_test.go",
+  "sdk/codexbridge/policy.go": "src/sdk/codexbridge/policy.go",
+  "sdk/codexbridge/policy_test.go": "src/sdk/codexbridge/policy_test.go",
+  "internal/api/codex_bridge_admission.go": "src/internal/api/codex_bridge_admission.go"
 }

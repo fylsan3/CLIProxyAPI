@@ -1,0 +1,1 @@
+{"allowed": true, "wrong_port": false, "wrong_ip": false, "dns_udp": false, "other_uid_unaffected": true, "empty_policy_denies_all": true, "network": "none", "real_accounts_used": false, "production_changed": false}

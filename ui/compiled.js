@@ -939,7 +939,8 @@ document.querySelector('#import-account')?.addEventListener('click',()=>transfer
  const status=panel.querySelector('[data-status]'),proxies=panel.querySelector('[data-proxies]'),accounts=panel.querySelector('[data-accounts]'),select=panel.querySelector('[data-binding]');
  let busy=false,loaded=false;
  const element=(tag,text,parent)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent?.append(e);return e;};
- async function request(path,method='GET',body){const r=await fetch('/codex/'+path,{method,...(body?{body:JSON.stringify(body)}:{})});const v=await r.json();if(!r.ok)throw Error(v.error||'操作失败');return v;}
+ const errors={socks_endpoint_not_in_installation_policy:'此 SOCKS 地址或端口不在主机允许列表中。请先更新 Codex 桥接器的出口策略；不会放宽 Claude 的网络限制。',socks_requires_literal_ip_port_and_valid_limit:'请填写有效的 SOCKS IP 地址、端口和连接上限。',proxy_store_write_failed:'代理保存失败，请检查 Codex 服务的数据目录权限。'};
+ async function request(path,method='GET',body){const r=await fetch('/codex/'+path,{method,...(body?{body:JSON.stringify(body)}:{})});const v=await r.json();if(!r.ok)throw Error(errors[v.error]||v.error||'操作失败');return v;}
  async function action(fn){if(busy)return;busy=true;status.textContent='正在处理…';try{await fn();}catch(e){status.textContent=e.message;}finally{busy=false;}}
  async function refresh(){
   const a=await request('accounts');
@@ -947,9 +948,9 @@ document.querySelector('#import-account')?.addEventListener('click',()=>transfer
   const p=await request('proxies');
   const prior=select.value;select.replaceChildren();proxies.replaceChildren();accounts.replaceChildren();
   for(const row of p.proxies){
-   if(row.enabled){const option=element('option',row.id+' · '+row.endpoint,select);option.value=row.reference;}
+   if(row.enabled&&row.allowed_by_installation!==false){const option=element('option',row.id+' · '+row.endpoint,select);option.value=row.reference;}
    const box=element('div',undefined,proxies);box.className='codex-row';
-   element('span',row.id+' · '+row.endpoint+' · '+(row.enabled?'已启用':'已停用')+' · 连接 '+row.active_connections+'/'+row.max_connections,box);
+   element('span',row.id+' · '+row.endpoint+' · '+(row.allowed_by_installation===false?'主机策略未放行':row.enabled?'已启用':'已停用')+' · 连接 '+row.active_connections+'/'+row.max_connections,box);
    const edit=element('button','编辑',box);edit.type='button';edit.className='secondary';edit.onclick=()=>{const f=panel.querySelector('form');f.elements.id.value=row.id;f.elements.url.value='';f.elements.url.placeholder='留空保留已保存的地址与密码';f.elements.limit.value=row.max_connections;f.elements.enabled.checked=row.enabled;f.elements.id.focus();};
    const button=element('button',row.enabled?'停用':'启用',box);button.type='button';button.className='secondary';button.onclick=()=>{if(!window.confirm('修改会关闭使用此代理的 Codex 连接；Claude 的配置不会改变。确认继续？'))return;action(async()=>{await request('proxies','PUT',{id:row.id,enabled:!row.enabled,max_connections:row.max_connections});await refresh();});};
    const remove=element('button','删除',box);remove.type='button';remove.className='secondary';remove.onclick=()=>{if(!window.confirm('删除后，绑定此代理的 Codex 账号将无法联网。确认删除？'))return;action(async()=>{await request('proxies','DELETE',{id:row.id});await refresh();});};

@@ -9,7 +9,7 @@ from version import release_info
 
 def run():
     parser=argparse.ArgumentParser();parser.add_argument('--state',type=Path,default=ROOT/'run')
-    parser.add_argument('--max-request-body-bytes',type=int);parser.add_argument('--port',type=int,default=0);parser.add_argument('--dashboard-port',type=int,default=0)
+    parser.add_argument('--codex-sockets',type=Path);parser.add_argument('--max-request-body-bytes',type=int);parser.add_argument('--port',type=int,default=0);parser.add_argument('--dashboard-port',type=int,default=0)
     parser.add_argument('--production',action='store_true');parser.add_argument('--backup-directory',type=Path);network_args=parser.add_mutually_exclusive_group(required=True);network_args.add_argument('--network-fixture',type=Path);network_args.add_argument('--network-config',type=Path);parser.add_argument('--refresh-workers',type=int);parser.add_argument('--ephemeral',action='store_true');parser.add_argument('--check',action='store_true');args=parser.parse_args()
     if args.production and (args.ephemeral or args.network_fixture):raise ValueError('production_requires_persistent_managed_network')
     info=release_info()
@@ -53,7 +53,7 @@ def run():
             wait(lambda:sock.is_socket())
             with sqlite3.connect(private/'control.sqlite') as db:scope=db.execute('SELECT scope FROM meta').fetchone()[0]
             central_log=files.enter_context((state/'central.log').open('ab'))
-            central=subprocess.Popen(['/usr/bin/sandbox-exec','-p',mac_profile([sock],[private,Path.home()/'cliproxyapi'],__import__('host_runtime').docker_socket(),inbound_port=port if args.production else None),str(ROOT/'central/cli-proxy-api'),'-config',str(cfgpath),'-local-model'],cwd=state,env={'HOME':str(state),'TMPDIR':str(state),'PATH':'/usr/bin:/bin','CPA_CONTAINER_ROUTING':'1','MANAGEMENT_STATIC_PATH':str(ROOT/'static'),**({'CPA_LOCAL_CONTROL_KEY_FILE':str(keypath)} if args.production else {})},stdout=central_log,stderr=central_log)
+            central=subprocess.Popen(['/usr/bin/sandbox-exec','-p',mac_profile([sock,*([args.codex_sockets.resolve()/'egress.sock',args.codex_sockets.resolve()/'admin.sock'] if args.codex_sockets else [])],[private,Path.home()/'cliproxyapi'],__import__('host_runtime').docker_socket(),inbound_port=port if args.production else None),str(ROOT/'central/cli-proxy-api'),'-config',str(cfgpath),'-local-model'],cwd=state,env={'HOME':str(state),'TMPDIR':str(state),'PATH':'/usr/bin:/bin','CPA_CONTAINER_ROUTING':'1',**({'CPA_CODEX_EGRESS_DIR':str(args.codex_sockets.resolve())} if args.codex_sockets else {}),'MANAGEMENT_STATIC_PATH':str(ROOT/'static'),**({'CPA_LOCAL_CONTROL_KEY_FILE':str(keypath)} if args.production else {})},stdout=central_log,stderr=central_log)
             children.append(central)
             opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
             def healthy():

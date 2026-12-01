@@ -1,0 +1,25 @@
+{
+  "real_accounts_used": false,
+  "production_changed": false,
+  "network": "none",
+  "platform": "linux/arm64",
+  "image": "cpa-management-candidate:runtime-base",
+  "cases": {
+    "codex-bridge": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 5,
+      "failures": [],
+      "binary_sha256": "fcc1f72ac8550a53994d2cef5a830fbfdb58b54c2134594af7ae33bdd730f1e8"
+    },
+    "codex-routing": {
+      "compiled": true,
+      "passed": true,
+      "top_level_passed": 4,
+      "failures": [],
+      "binary_sha256": "f72a23bfeb77d0b0e44013697deefb2ba9b30bac4f3e4328d4dd92f3769b2eaf"
+    }
+  },
+  "passed": true,
+  "candidate": "8.1.10-codex-candidate3"
+}
