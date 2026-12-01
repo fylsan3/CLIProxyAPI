@@ -83,7 +83,7 @@ def action(broker, body):
             known={'invalid_account_id','invalid_account_label','provider_not_available','account_already_registered'}
             return 400,{'error':str(error) if str(error) in known else 'invalid_request'}
     allowed = {'create', 'restart', 'auth-begin', 'auth-cancel', 'auth-refresh',
-               'retry-backup', 'open-browser', 'close-browser', 'backup-export', 'backup-restore','proxy-view','account-update'}
+               'retry-backup', 'open-browser', 'close-browser', 'backup-export', 'backup-restore','proxy-view','account-update','account-enable','account-disable'}
     expected = {'action', 'slug', 'proxy_url'} if operation == 'create' else {'action', 'slug'}
     if operation not in allowed or set(body) != expected or not valid_slug(body.get('slug')):
         return 400, {'error': 'invalid_request'}
@@ -98,6 +98,8 @@ def action(broker, body):
     try:broker.registry.get(body['slug'])
     except ValueError:return 400,{'error':'account_not_registered'}
     try:
+        if operation in ('account-enable','account-disable'):
+            return broker.admin('route-update',{'slug':body['slug'],'changes':{'disabled':operation=='account-disable'}})
         if operation=='account-update':
             from action_trace import tracking,stage
             with tracking(broker,body['slug'],operation) as trace:

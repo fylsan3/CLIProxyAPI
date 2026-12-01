@@ -851,7 +851,7 @@ function renderCard(p,data){
  const subscriptionHeading=text(title,'h2','Claude 订阅号','subscription-heading');text(subscriptionHeading,'span',subscriptionLabel(p.state),'subscription-badge');
  const needsAuth=['authorization_required','authorization_pending'].includes(p.reason);
  const headingActions=text(heading,'div','','card-heading-actions');
- const statusButton=text(headingActions,'button',p.overall_ready?'可接单':p.protection?.phase==='creating'?'创建中':p.protection?.phase==='creation_failed'?'创建失败':p.reason==='missing'?'待创建环境':p.reason==='authorization_pending'?'等待授权':p.reason==='authorization_required'?'需要授权':'暂停接单','badge '+accountTone(p));
+ const statusButton=text(headingActions,'button',p.routing?.disabled===true?'已停用':p.overall_ready?'可接单':p.protection?.phase==='creating'?'创建中':p.protection?.phase==='creation_failed'?'创建失败':p.reason==='missing'?'待创建环境':p.reason==='authorization_pending'?'等待授权':p.reason==='authorization_required'?'需要授权':'暂停接单','badge '+accountTone(p));
  const protection=p.protection||{phase:'not_created'},backup=p.portable_backup,central=p.central_dispatch||{reason:'unknown'};
  const centralLabels={eligible:'调度条件满足',cooldown:'中央冷却中',disabled:'中央已停用',unavailable:'中央暂不可用',unknown:'中央状态无法读取'};
  const statusPanel=renderStatusSummary(main,p);statusButton.classList.add('status-toggle');statusButton.setAttribute('aria-expanded',String(!statusPanel.hidden));statusButton.dataset.focusId=p.slug+':status';statusButton.onclick=()=>{const open=statusPanel.hidden;statusPanel.hidden=!open;statusButton.setAttribute('aria-expanded',String(open));if(open)statusExpanded.add(p.slug);else statusExpanded.delete(p.slug);};
@@ -874,6 +874,10 @@ function renderCard(p,data){
   const label=text(main,'label','账号 SOCKS 地址','proxy-entry'),input=document.createElement('input');input.type='text';input.spellcheck=false;input.autocomplete='off';input.placeholder='socks5h://用户名:密码@IP:端口';input.value=proxies[p.slug]||'';input.dataset.owner=p.slug;input.addEventListener('input',()=>proxies[p.slug]=input.value);label.append(input);main.append(actions);
  }
  function action(parent,operation,label,secondary=false){const b=text(parent,'button',label,secondary?'secondary':'');b.dataset.focusId=p.slug+':'+operation;b.disabled=working;b.addEventListener('click',()=>operate(p.slug,operation));return b;}
+ const disabled=p.routing?.disabled===true;
+ const switchAccount=action(actions,disabled?'account-enable':'account-disable',disabled?'启用':'停用',true);
+ switchAccount.title=disabled?'恢复接收新任务，仍需通过账号及网络健康检查':'停止新任务，正在执行的请求继续完成；保留容器、环境与凭据';
+ if(!p.routing||p.reason==='account_maintenance'){switchAccount.disabled=true;switchAccount.title='账号状态未确认或正在维护，请稍后重试';}
  if(p.reason==='missing'&&['not_created','creation_failed'].includes(protection.phase))action(actions,'create','校验代理并创建容器');
  if(p.reason==='authorization_required')action(actions,'auth-begin','打开浏览器授权');
  if(p.container){
@@ -974,6 +978,11 @@ document.querySelector('#refresh').addEventListener('click',()=>refresh(true));r
 
 async function operate(slug,action){
  if(working||confirming)return;
+ if(action==='account-disable'){
+  confirming=true;let accepted=false;
+  try{accepted=confirm('确定停用 '+(currentProjects.find(p=>p.slug===slug)?.label||slug)+'？\n将停止接收新任务，已经开始的请求继续完成。容器、账号环境与凭据保留，不退出登录。');}finally{confirming=false;}
+  if(!accepted)return;
+ }
  if(action==='account-update'){
   confirming=true;const dialog=document.querySelector('#usage-refresh-dialog');document.querySelector('#usage-refresh-account').textContent=currentProjects.find(p=>p.slug===slug)?.label||slug;dialog.returnValue='';
   let accepted=false;try{accepted=await new Promise(resolve=>{dialog.addEventListener('close',()=>resolve(dialog.returnValue==='confirm'),{once:true});dialog.showModal();});}finally{confirming=false;}
@@ -990,6 +999,7 @@ async function operate(slug,action){
  }
  working=true;const progress=document.querySelector('#progress');
  const messages={'account-update':'正在通过此账号容器查询订阅档位和额度…','backup-export':'已请求更新加密备份，执行器继续运行…','backup-restore':'正在验证备份并恢复到新数据卷，保留原数据…','retry-backup':'正在使用已保存的授权重新备份和校验，不重新登录…',create:'正在校验代理配置、准备容器并检查网络…','auth-begin':'正在启动容器浏览器和授权回调…','open-browser':'正在恢复窗口并连接原来的容器浏览器…','close-browser':'正在关闭容器浏览器…','auth-complete':'正在保存凭据、关闭浏览器并校验完整环境备份…','auth-cancel':'正在取消授权…','auth-refresh':'正在立即刷新凭据；有效访问凭据仍可接单…',restart:'正在重启并核对持久状态…'};
+ messages['account-disable']='正在停用此账号的新任务派发…';messages['account-enable']='正在恢复此账号的新任务派发…';
  progress.textContent=action==='proxy-view'?'正在读取此账号已绑定的 SOCKS 地址…':messages[action];document.querySelectorAll('article button').forEach(b=>b.disabled=true);
  if(action==='create'){const card=[...accounts.querySelectorAll('.account-card')].find(c=>c.dataset.account===slug);if(card)text(card.querySelector('.card-main'),'p','正在提交创建请求…','creation-submitting').setAttribute('role','status');}
  try{const body={slug,action};if(action==='create')body.proxy_url=proxies[slug];if(action==='auth-complete')body.state=pending[slug];
@@ -1003,6 +1013,8 @@ async function operate(slug,action){
  if(action==='auth-cancel'){delete viewers[slug];if(trackedAuthorization===slug)trackedAuthorization='';}
  progress.textContent=action==='account-update'?(data.ok?'账号档位与额度已更新。':data.partial?'部分资料更新成功；失败项目保留旧值，请查看卡片提示。':'本次查询未成功，已有资料保留；请查看卡片提示。'):action==='proxy-view'?'已显示此账号绑定的 SOCKS 地址。':action==='auth-cancel'?'已取消本次授权并关闭浏览器，账号与容器保留。':data.queued?'加密备份已排队，稍后自动更新结果；不额外停止调用。':data.viewer_url?(action==='auth-begin'?'浏览器已启动，请点击「进入容器浏览器」完成授权；完成后自动关闭并备份。':'原账号容器浏览器已打开，请点击「进入容器浏览器」。未重新发起授权。'):'操作已完成，账号状态已更新。';
  if(action==='account-update'&&data.operation_id)progress.textContent+=' 操作记录：'+data.operation_id;
+ if(action==='account-disable')progress.textContent='账号已停用，不再接收新任务；已开始的请求继续完成，容器与凭据保留。';
+ if(action==='account-enable')progress.textContent='账号已启用；健康检查和中央调度条件满足后恢复接单。';
  }catch(e){progress.textContent=e.message;}finally{working=false;await refresh(true);}
 }
 
