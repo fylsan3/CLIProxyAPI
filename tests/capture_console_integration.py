@@ -19,7 +19,7 @@ try:
    assert not fixture.calls;c.close()
    env=dict(os.environ,CPA_CAPTURE_TEST_STATE=str(fixture.states['A']/'capture-window.json'),CPA_CAPTURE_FIXTURE_URL=json.loads(record.read_text())['url'])
    subprocess.run(['node',str(ROOT/'tests/capture_console_ui.cjs')],env=env,check=True)
-   assert all(p['op'] in ('list','set','export','export-original','prune') for _,p in fixture.calls)
+   assert all(p['op'] in ('list','set','export','export-original','export-bodies','prune') for _,p in fixture.calls)
    print('PASS: authentication/origin checks; no provider operations; actual encrypted-fixture sanitizer')
   finally:server.shutdown();server.server_close()
 finally:fixture.tearDown()

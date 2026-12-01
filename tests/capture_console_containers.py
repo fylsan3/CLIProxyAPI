@@ -37,6 +37,10 @@ try:
  assert fixture.ask('capture-read',sample_id=SID,offset=0,sha256=prepared['sha256'])[0]==200
  prep,raw,value=fixture.original();assert value['source']=='captured_original'
  assert b'TOKEN_SECRET' in raw
+ prep,raw,value=fixture.original(kind='body');assert value['source']=='captured_original_bodies'
+ assert 'CLIENT_SECRET' in value['request']['text'] and 'REPLY_SECRET' in value['response']['text']
+ assert b'TOKEN_SECRET' not in raw and b'COOKIE_SECRET' not in raw
+ run('exec','--user','1001:1001',containers['A'],'python3','-B','-c',"import sys;sys.path.insert(0,'/opt/native');import sample_export;assert sample_export.decode_brotli(bytes.fromhex('0b058068656c6c6f20776f726c6403'),limit=4194304)==b'hello world'")
  assert fixture.ask('capture-set',enabled=False,request_limit=3)[0]==200
  assert not fixture.ask('capture-list',offset=0)[1]['window']['active']
  run('exec','--user','1001:1001',containers['A'],'python3','-c',"import shutil;from pathlib import Path;p=Path('/state/http-samples')/('a'*24);shutil.copytree(p/'0001',p/'0002')")

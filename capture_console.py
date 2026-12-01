@@ -115,7 +115,7 @@ try:
   rows.sort(key=lambda x:(x['created_at'],x['sample_id']),reverse=True)
   offset=v['offset'];out={'window':read_window(),'observed_at':int(time.time()),'samples':rows[offset:offset+25],
    'next_offset':offset+25 if len(rows)>offset+25 else None,'history_limited':truncated}
- elif v['op'] in ('export','export-original'):
+ elif v['op'] in ('export','export-original','export-bodies'):
   if not re.fullmatch('[0-9a-f]{24}-[0-9a-f]{4}',v['sample_id']):raise ValueError('invalid')
   archive,exchange=v['sample_id'].split('-');base=directory(root/'http-samples');folder=directory(directory(base/archive)/exchange)
   sys.path.insert(0,'/opt/native');import sample_export,http_archive
@@ -123,6 +123,46 @@ try:
   if v['op']=='export':
    sanitizer=sample_export.Sanitizer(hmac.new(key,b'sanitized-fixture-v1',hashlib.sha256).digest())
    out=sanitizer.exchange(folder,key)
+  elif v['op']=='export-bodies':
+   import gzip,io,zlib
+   q,r,body,reply=http_archive.load_exchange(folder,key,allow_incomplete=True)
+   def readable(raw,meta):
+    limit=4*1024*1024
+    encoding=','.join(str(x) for k,values in meta.get('headers',{}).items() if k.lower()=='content-encoding' for x in values).lower()
+    result={'encoded_bytes':len(raw),'encoded_sha256':hashlib.sha256(raw).hexdigest(),'content_encoding':encoding or 'identity','complete':bool(meta.get('complete'))}
+    try:
+     if not raw:return dict(result,available=True,format='empty',text='',decoded_bytes=0)
+     if len(raw)>limit:raise ValueError('body_preview_too_large')
+     for method in reversed([x.strip() for x in encoding.split(',') if x.strip()]):
+      if method=='identity':continue
+      if method=='gzip':
+       with gzip.GzipFile(fileobj=io.BytesIO(raw)) as f:raw=f.read(limit+1)
+      elif method=='deflate':
+       try:
+        d=zlib.decompressobj();decoded=d.decompress(raw,limit+1)
+       except zlib.error:
+        d=zlib.decompressobj(-zlib.MAX_WBITS);decoded=d.decompress(raw,limit+1)
+       if len(decoded)>limit:raise ValueError('body_preview_too_large')
+       if not d.eof or d.unused_data:raise ValueError('body_decode_failed')
+       raw=decoded
+      elif method=='br':raw=sample_export.decode_brotli(raw,limit=limit)
+      elif method=='zstd':
+       try:import zstandard
+       except ImportError:raise ValueError('body_encoding_unavailable') from None
+       with zstandard.ZstdDecompressor().stream_reader(io.BytesIO(raw)) as f:raw=f.read(limit+1)
+      else:raise ValueError('body_encoding_unsupported')
+      if len(raw)>limit:raise ValueError('body_preview_too_large')
+     value=raw.decode('utf-8');kind='text'
+     try:json.loads(value);kind='json'
+     except ValueError:
+      if value.lstrip().startswith(('event:','data:',':')):kind='sse'
+     return dict(result,available=True,format=kind,text=value,decoded_bytes=len(raw))
+    except UnicodeDecodeError:return dict(result,available=False,reason='body_not_utf8')
+    except Exception as error:
+     reason=str(error);allowed={'body_preview_too_large','body_encoding_unavailable','body_encoding_unsupported','decoded_body_too_large'}
+     if reason=='brotli_decoder_unavailable':reason='body_encoding_unavailable'
+     return dict(result,available=False,reason=reason if reason in allowed else 'body_decode_failed')
+   out={'schema':1,'source':'captured_original_bodies','redacted':False,'sample_id':v['sample_id'],'request':readable(body,q),'response':readable(reply,r)}
   else:
    q,r,body,reply=http_archive.load_exchange(folder,key,allow_incomplete=True)
    def payload(raw):
@@ -183,9 +223,15 @@ class CaptureConsole:
     def prepare_original(self,owner,scope,sample_id):
         value=self.call(owner,{'op':'export-original','sample_id':sample_id})
         if value.get('source')!='captured_original' or value.get('redacted') is not False or value.get('sample_id')!=sample_id:raise ValueError('capture_invalid_sample')
+        return self.cache_original(scope,sample_id,value)
+    def prepare_bodies(self,owner,scope,sample_id):
+        value=self.call(owner,{'op':'export-bodies','sample_id':sample_id})
+        if value.get('source')!='captured_original_bodies' or value.get('redacted') is not False or value.get('sample_id')!=sample_id:raise ValueError('capture_invalid_sample')
+        return self.cache_original(scope,sample_id,value,'bodies')
+    def cache_original(self,scope,sample_id,value,kind='raw'):
         raw=json.dumps(value,ensure_ascii=False,indent=2).encode()
         if len(raw)>MAX_EXPORT:raise ValueError('capture_export_too_large')
-        digest=hashlib.sha256(raw).hexdigest();key=(scope,sample_id);expires=self.clock()+300
+        digest=hashlib.sha256(raw).hexdigest();key=(scope,sample_id,kind);expires=self.clock()+300
         token=object();entry={'raw':raw,'sha256':digest,'expires':expires,'token':token}
         with self.raw_mutex:
             for k,v in list(self.raw_exports.items()):
@@ -201,9 +247,9 @@ class CaptureConsole:
             timer=threading.Timer(300,expire);timer.daemon=True;entry['timer']=timer
             self.raw_exports[key]=entry;timer.start()
         return {'sample_id':sample_id,'bytes':len(raw),'sha256':digest,'chunk_bytes':CHUNK,'expires':expires}
-    def read_original(self,scope,body):
+    def read_original(self,scope,body,kind='raw'):
         with self.raw_mutex:
-            key=(scope,body['sample_id']);entry=self.raw_exports.get(key)
+            key=(scope,body['sample_id'],kind);entry=self.raw_exports.get(key)
             if not entry or entry['expires']<=self.clock():
                 self.raw_exports.pop(key,None);raise ValueError('capture_download_expired')
             if entry['sha256']!=body['sha256']:raise ValueError('capture_sample_changed')
@@ -243,17 +289,19 @@ class CaptureConsole:
                  'capture-prepare':{'action','slug','sample_id'},'capture-read':{'action','slug','sample_id','offset','sha256'}}
         schemas['capture-raw-prepare']=schemas['capture-prepare']
         schemas['capture-raw-read']=schemas['capture-read']
+        schemas['capture-body-prepare']=schemas['capture-prepare']
+        schemas['capture-body-read']=schemas['capture-read']
         schemas['capture-prune']={'action','slug','confirm','keep_latest'}
         op=body.get('action')
         if op not in schemas or set(body)!=schemas[op]:return 400,{'error':'capture_invalid_request'}
         try:
             owner,card,scope=self.binding(body['slug'])
             if op=='capture-prune' and (body['confirm'] is not True or type(body['keep_latest']) is not int or body['keep_latest']!=1):raise ValueError('capture_invalid_request')
-            if op in ('capture-prepare','capture-read','capture-raw-prepare','capture-raw-read') and (not isinstance(body['sample_id'],str) or not SAMPLE.fullmatch(body['sample_id'])):raise ValueError('capture_invalid_request')
-            if op in ('capture-list','capture-read','capture-raw-read') and (type(body['offset']) is not int or not 0<=body['offset']<=MAX_EXPORT):raise ValueError('capture_invalid_request')
+            if op in ('capture-prepare','capture-read','capture-raw-prepare','capture-raw-read','capture-body-prepare','capture-body-read') and (not isinstance(body['sample_id'],str) or not SAMPLE.fullmatch(body['sample_id'])):raise ValueError('capture_invalid_request')
+            if op in ('capture-list','capture-read','capture-raw-read','capture-body-read') and (type(body['offset']) is not int or not 0<=body['offset']<=MAX_EXPORT):raise ValueError('capture_invalid_request')
             if op=='capture-list' and body['offset']>1000:raise ValueError('capture_invalid_request')
             if op=='capture-set' and (type(body['enabled']) is not bool or type(body['request_limit']) is not int or not 1<=body['request_limit']<=1000):raise ValueError('capture_invalid_request')
-            if op in ('capture-read','capture-raw-read') and (not isinstance(body['sha256'],str) or not re.fullmatch('[0-9a-f]{64}',body['sha256'])):raise ValueError('capture_invalid_request')
+            if op in ('capture-read','capture-raw-read','capture-body-read') and (not isinstance(body['sha256'],str) or not re.fullmatch('[0-9a-f]{64}',body['sha256'])):raise ValueError('capture_invalid_request')
             lock=self.lock(owner)
             if not lock.acquire(blocking=False):return 409,{'error':'capture_busy'}
             try:
@@ -287,6 +335,8 @@ class CaptureConsole:
                             if p.exists():row['review']=json.loads(p.read_text())
                         return 200,result
                     sample_id=body['sample_id'];path=folder/(sample_id+'.json')
+                    if op=='capture-body-prepare':return 200,self.prepare_bodies(owner,scope,sample_id)
+                    if op=='capture-body-read':return 200,self.read_original(scope,body,'bodies')
                     if op=='capture-raw-prepare':return 200,self.prepare_original(owner,scope,sample_id)
                     if op=='capture-raw-read':return 200,self.read_original(scope,body)
                     if op=='capture-prepare':

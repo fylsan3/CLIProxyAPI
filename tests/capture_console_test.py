@@ -48,11 +48,11 @@ class CaptureTest(unittest.TestCase):
   r={'archive_id':'a'*24,'exchange':'0001','status':200 if complete else 403,'headers':{'Content-Type':['application/json'],'Set-Cookie':['COOKIE_SECRET']},'complete':complete,'bytes':len(reply),'sha256':hashlib.sha256(reply).hexdigest()}
   for name,data in [('request.json.enc',json.dumps(q).encode()),('response.json.enc',json.dumps(r).encode()),('request.bin.enc',body),('response.bin.enc',reply)]:seal(folder/name,data)
   return seal
- def original(self,slug='a'):
-  code,prep=self.ask('capture-raw-prepare',slug,sample_id=SID);self.assertEqual(code,200)
+ def original(self,slug='a',kind='raw'):
+  code,prep=self.ask('capture-'+kind+'-prepare',slug,sample_id=SID);self.assertEqual(code,200)
   parts=[];offset=0
   while offset is not None:
-   code,v=self.ask('capture-raw-read',slug,sample_id=SID,offset=offset,sha256=prep['sha256']);self.assertEqual(code,200)
+   code,v=self.ask('capture-'+kind+'-read',slug,sample_id=SID,offset=offset,sha256=prep['sha256']);self.assertEqual(code,200)
    parts.append(base64.b64decode(v['data']));offset=v['next_offset']
   raw=b''.join(parts);self.assertEqual(hashlib.sha256(raw).hexdigest(),prep['sha256'])
   return prep,raw,json.loads(raw)
@@ -88,6 +88,40 @@ class CaptureTest(unittest.TestCase):
   self.fixture(complete=False);_,_,v=self.original();self.assertFalse(v['completeness']['response'])
   p=self.states['A']/'http-samples'/('a'*24)/'0001'/'request.bin.enc';p.write_bytes(p.read_bytes()[:-4])
   self.assertEqual(self.ask('capture-raw-prepare',sample_id=SID)[0],409)
+ def test_original_bodies_are_separate_from_download_and_not_persisted(self):
+  self.fixture(large=True);prep,raw,value=self.original(kind='body')
+  self.assertEqual(value['source'],'captured_original_bodies');self.assertFalse(value['redacted'])
+  self.assertIn('CLIENT_SECRET',value['request']['text']);self.assertIn('REPLY_SECRET',value['response']['text'])
+  self.assertNotIn('TOKEN_SECRET',raw.decode());self.assertNotIn('COOKIE_SECRET',raw.decode())
+  self.assertGreater(prep['bytes'],CHUNK)
+  self.assertEqual(self.ask('capture-body-read','b',sample_id=SID,offset=0,sha256=prep['sha256'])[0],409)
+  self.assertEqual(self.ask('capture-raw-read',sample_id=SID,offset=0,sha256=prep['sha256'])[0],409)
+  for p in self.service.root.rglob('*'):
+   if p.is_file():self.assertNotIn(b'CLIENT_SECRET',p.read_bytes())
+  self.service.clock=lambda:time.time()+301
+  self.assertEqual(self.ask('capture-body-read',sample_id=SID,offset=0,sha256=prep['sha256'])[0],409)
+ def test_original_body_decoding_empty_sse_binary_and_limits(self):
+  import gzip,zlib
+  seal=self.fixture();sys.path.insert(0,str(ROOT/'image'));import http_archive
+  root=self.states['A'];folder=root/'http-samples'/('a'*24)/'0001';key=(root/'http-capture.key').read_bytes()
+  def response(raw,encoding='',complete=True):
+   meta=json.loads(http_archive.decrypt(folder/'response.json.enc',key));meta.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),complete=complete)
+   meta['headers'].pop('Content-Encoding',None)
+   if encoding:meta['headers']['Content-Encoding']=[encoding]
+   seal(folder/'response.json.enc',json.dumps(meta).encode());seal(folder/'response.bin.enc',raw)
+   return self.original(kind='body')[2]['response']
+  message='event: content_block_delta\ndata: {"text":"真实文本 <script>example</script>"}\n\n'
+  for name,raw in [('gzip',gzip.compress(message.encode())),('deflate',zlib.compress(message.encode())),('gzip, deflate',zlib.compress(gzip.compress(message.encode())))]:
+   value=response(raw,name,False);self.assertTrue(value['available']);self.assertEqual(value['text'],message);self.assertEqual(value['format'],'sse');self.assertFalse(value['complete'])
+  self.assertEqual(response(b'')['format'],'empty')
+  self.assertEqual(response(b'\xff\x00')['reason'],'body_not_utf8')
+  self.assertEqual(response(b'broken','gzip')['reason'],'body_decode_failed')
+  self.assertEqual(response(b'encoded','unknown')['reason'],'body_encoding_unsupported')
+  self.assertEqual(response(gzip.compress(b'x'*(4*1024*1024+1)),'gzip')['reason'],'body_preview_too_large')
+  import ctypes.util
+  value=response(bytes.fromhex('0b058068656c6c6f20776f726c6403'),'br')
+  if ctypes.util.find_library('brotlidec'):self.assertEqual(value['text'],'hello world')
+  else:self.assertEqual(value['reason'],'body_encoding_unavailable')
  def test_count_start_stop_exhaustion_and_restart(self):
   code,v=self.ask('capture-set',enabled=True,request_limit=3);self.assertEqual(code,200);self.assertTrue(v['window']['active'])
   self.assertEqual(v['window']['claimed'],0)

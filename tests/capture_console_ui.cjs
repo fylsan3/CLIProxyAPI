@@ -40,7 +40,13 @@ const {chromium}=require(process.env.CPA_PLAYWRIGHT_MODULE||'playwright');
  await dlg.locator('.sample-item').first().click();await dlg.getByRole('button',{name:'下载完整原始 JSON'}).waitFor();
  for(const title of ['覆盖前','覆盖后','最终发送'])assert(await dlg.getByRole('columnheader',{name:title,exact:true}).isVisible());
  await dlg.getByRole('tab',{name:'请求体',exact:true}).click();assert((await dlg.locator('.capture-tab-content').innerText()).includes('redacted_'));
+ assert(!actions.includes('capture-body-prepare'));await dlg.getByRole('button',{name:'查看原始正文',exact:true}).click();await dlg.locator('.capture-body pre').filter({hasText:'CLIENT_SECRET'}).waitFor();assert(!(await dlg.innerText()).includes('TOKEN_SECRET'));
+ await dlg.getByRole('button',{name:'切回脱敏预览',exact:true}).click();assert(!(await dlg.locator('.capture-body').innerText()).includes('CLIENT_SECRET'));
+
  await dlg.getByRole('tab',{name:'返回',exact:true}).click();assert(!(await dlg.locator('.capture-tab-content').innerText()).includes('REPLY_SECRET'));
+ await dlg.getByRole('button',{name:'查看原始正文',exact:true}).click();await dlg.locator('.capture-body pre').filter({hasText:'REPLY_SECRET'}).waitFor();await dlg.getByRole('button',{name:/显示全部正文/}).click();assert(!(await dlg.locator('.capture-body pre').innerText()).includes('点击下方按钮'));assert(!(await dlg.innerText()).includes('COOKIE_SECRET'));
+ await dlg.getByRole('button',{name:'切回脱敏预览',exact:true}).click();assert(!(await dlg.locator('.capture-body').innerText()).includes('REPLY_SECRET'));
+
  await dlg.getByRole('tab',{name:'阶段对比',exact:true}).click();assert((await dlg.locator('.capture-tab-content').innerText()).includes('没有完整的阶段快照'));
  await dlg.getByRole('tab',{name:'完整性',exact:true}).click();assert((await dlg.locator('pre').innerText()).includes('completeness'));
  const received=page.waitForEvent('download');await dlg.getByRole('button',{name:'下载完整原始 JSON'}).click();const dl=await received;const raw=fs.readFileSync(await dl.path(),'utf8');
@@ -68,6 +74,6 @@ const {chromium}=require(process.env.CPA_PLAYWRIGHT_MODULE||'playwright');
  await page.waitForFunction(()=>document.querySelectorAll('.capture-console .sample-item').length===1);await dlg.locator('.capture-feedback').filter({hasText:'已清理 31 条样本'}).waitFor();
  assert.equal(await dlg.locator('.sample-item').getAttribute('data-sample-id'),'a'.repeat(24)+'-ffff');
  await dlg.getByRole('button',{name:'关闭',exact:true}).click();idleCount=listCount();await page.waitForTimeout(3500);assert.equal(listCount(),idleCount);assert.deepEqual(errors,[]);
- assert(actions.every(x=>['capture-list','capture-set','capture-prepare','capture-read','capture-raw-prepare','capture-raw-read','capture-prune'].includes(x)));
- console.log(JSON.stringify({passed:true,cases:['prune-confirm-and-cancel','prune-keeps-latest','no-idle-poll','silent-active-poll','unchanged-list-no-dom-mutations','dialog-geometry-stable','new-entry-scroll-and-pagination-retained','selected-detail-retained','stop-and-limit-end-poll','real-local-handlers','explicit-consent','count-input','start-stop-readback','auto-stop-progress-poll','close-reopen-persists-count','A-B-isolation','header-comparison','request-response-provenance','original-chunk-download-with-sanitized-preview','mobile-layout','dialog-close'],account_calls:0}));
+ assert(actions.every(x=>['capture-list','capture-set','capture-prepare','capture-read','capture-raw-prepare','capture-raw-read','capture-prune','capture-body-prepare','capture-body-read'].includes(x)));
+ console.log(JSON.stringify({passed:true,cases:['original-body-explicit-view-and-hide','body-only-without-auth-headers','full-long-body-display','prune-confirm-and-cancel','prune-keeps-latest','no-idle-poll','silent-active-poll','unchanged-list-no-dom-mutations','dialog-geometry-stable','new-entry-scroll-and-pagination-retained','selected-detail-retained','stop-and-limit-end-poll','real-local-handlers','explicit-consent','count-input','start-stop-readback','auto-stop-progress-poll','close-reopen-persists-count','A-B-isolation','header-comparison','request-response-provenance','original-chunk-download-with-sanitized-preview','mobile-layout','dialog-close'],account_calls:0}));
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

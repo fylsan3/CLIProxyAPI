@@ -100,7 +100,7 @@ function openCaptureConsole(account){
   viewer.replaceChildren();text(viewer,'h3',(s.request?.method||'')+' '+(s.request?.path||'未知端点'));
   const complete=s.completeness?.request&&s.completeness?.response;
   text(viewer,'p','HTTP '+(s.response?.status??'未记录')+' · '+(complete?'请求与返回归档完整':'归档不完整或结束未确认'),complete?'status-ok':'status-bad');
-  text(viewer,'p','当前为脱敏预览；下载文件保留采集到的原始字段与正文。HTTP 归档完整也不代表客户端已完整收到。','help');
+  text(viewer,'p','默认显示脱敏预览；请求体和返回页签可点击查看原始正文。HTTP 归档完整也不代表客户端已完整收到。','help');
   text(viewer,'p','下载不脱敏，可能包含访问令牌、Cookie、账号标识及业务内容，请妥善保存。','help');
   const download=text(viewer,'button','下载完整原始 JSON','secondary');download.onclick=()=>run(async()=>{
    const result=await readExport(s.sample_id,'capture-raw-prepare','capture-raw-read');if(!result||closed)return;
@@ -109,6 +109,24 @@ function openCaptureConsole(account){
   });
   const nav=text(viewer,'div','','capture-tabs');nav.setAttribute('role','tablist');const content=text(viewer,'div','','capture-tab-content');content.setAttribute('role','tabpanel');
   const tabs=[['headers','请求头'],['request','请求体'],['response','返回'],['provenance','阶段对比'],['integrity','完整性']];
+  function bodyView(parent,side){
+   const toggle=text(parent,'button','查看原始正文','secondary'),box=text(parent,'div','','capture-body');let revealed=false;
+   toggle.title='只读取已采集的正文，不发送模型请求。正文不脱敏，可能含业务或账号信息。';
+   function sanitized(){revealed=false;toggle.textContent='查看原始正文';box.replaceChildren();code(box,s[side]?.body);}
+   sanitized();
+   toggle.onclick=()=>{if(busy)return;if(revealed){sanitized();return;}run(async()=>{
+    const result=await readExport(s.sample_id,'capture-body-prepare','capture-body-read');
+    if(!result||closed||!box.isConnected||lastSample?.sample.sample_id!==s.sample_id)return;
+    const data=JSON.parse(result.raw);if(data.source!=='captured_original_bodies'||data.redacted!==false||data.sample_id!==s.sample_id)throw Error('原始正文关联校验失败。');
+    const body=data[side];box.replaceChildren();revealed=true;toggle.textContent='切回脱敏预览';
+    if(!body?.available){const reasons={body_preview_too_large:'解码后正文超过 4 MiB 页面预览上限',decoded_body_too_large:'解码后正文超过 4 MiB 页面预览上限',body_not_utf8:'正文是二进制或非 UTF-8 文本',body_encoding_unavailable:'当前环境缺少此压缩格式的解码器',body_encoding_unsupported:'尚不支持此压缩格式',body_decode_failed:'正文解码失败，可能是压缩数据不完整'};text(box,'p',(reasons[body?.reason]||'原始正文暂时无法显示')+'。可下载完整原始 JSON 查看已保存的字节。','status-bad');return;}
+    text(box,'p','原始正文 · '+body.decoded_bytes+' 字节'+(body.content_encoding!=='identity'?' · 已解压 '+body.content_encoding:'')+' · 不脱敏','help');
+    if(!body.complete)text(box,'p','此正文采样未确认完整，下面仅显示已保存的内容。','status-bad');
+    if(!body.text){text(box,'p','这条 HTTP 记录的正文为空；GET 查询通常没有请求正文。','help');return;}
+    const limit=120000,pre=text(box,'pre',body.text.length>limit?body.text.slice(0,limit)+'\n…正文较长，点击下方按钮显示全部。':body.text);pre.tabIndex=0;
+    if(body.text.length>limit){const all=text(box,'button','显示全部正文（'+body.text.length+' 字符）','secondary');all.onclick=()=>{pre.textContent=body.text;all.remove();};}
+   });};
+  }
   function select(key){
    for(const b of nav.children){b.setAttribute('aria-selected',String(b.dataset.key===key));b.tabIndex=b.dataset.key===key?0:-1;}
    content.setAttribute('aria-labelledby','capture-tab-'+key);content.replaceChildren();
@@ -120,9 +138,9 @@ function openCaptureConsole(account){
     const names=[...new Set(maps.flatMap(x=>Object.keys(x)))].sort();
     table(content,['请求头','覆盖前','覆盖后','最终发送'],names.map(n=>[n,...maps.map((m,i)=>!h.available&&i<2?'未记录':m[n]?.join('\n')??'未发送')]));
    }else if(key==='request'){
-    text(content,'p','最终发出的请求体（脱敏）','help');code(content,s.request?.body);
+    text(content,'p','最终发出的请求体','help');bodyView(content,'request');
    }else if(key==='response'){
-    text(content,'h4','返回请求头');code(content,s.response?.headers);text(content,'h4','返回内容');code(content,s.response?.body);if(s.response?.trailers?.length){text(content,'h4','尾部字段');code(content,s.response.trailers);}
+    text(content,'h4','返回请求头');code(content,s.response?.headers);text(content,'h4','返回内容');bodyView(content,'response');if(s.response?.trailers?.length){text(content,'h4','尾部字段');code(content,s.response.trailers);}
    }else if(key==='provenance'){
     const p=s.field_provenance||{};
     text(content,'p','观察边界：容器入口 → 原生 CPA 处理后 → 最终发送。没有独立采集客户端或 NewAPI 的入口，不能据此认定字段最初由谁添加。','help');
