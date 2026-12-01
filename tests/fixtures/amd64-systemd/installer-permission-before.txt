@@ -1,0 +1,2 @@
+700 root root /etc/cpa-codex
+644 root root /etc/cpa-codex/endpoints.json

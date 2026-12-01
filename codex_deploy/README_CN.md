@@ -13,9 +13,9 @@
 5. Unix socket 目录 0750、socket 0660，由通信组连接。中央不获得代理密码目录权限。
 6. 中央仅增加环境变量、通信组和可选只读 socket 路径。使用 `Wants`，不使用 `After`、`Requires`、`BindsTo` 或 `PartOf` 绑定桥接服务；中央不等待桥接启动，桥接故障不应连带停止 Claude 路径。
 
-安装器**不启动或重启任何服务**。它安装开机配置并启用新桥接服务，中央在后续计划发布/重启时读取附加配置。尚未执行宿主机安装或整机重启验收。
+安装器**不启动或重启任何服务**。它安装开机配置并启用新桥接服务，中央在后续计划发布/重启时读取附加配置。已在独立完整 x86_64 Ubuntu VM 实测安装与整机重启，未安装到生产。
 
-桥接服务资源设置：MemoryHigh 96 MiB、MemoryMax 160 MiB、CPUQuota 50%、TasksMax 64、文件描述符 512。它们只限制桥接器，不能替代中央进程的内存隔离。服务停止宽限 3700 秒不是模型执行总时限。
+桥接服务资源设置：MemoryHigh 96 MiB、MemoryMax 160 MiB、MemorySwapMax 0、CPUQuota 50%、TasksMax 64、文件描述符 512。它们只限制桥接器，不能替代中央进程的内存隔离。服务停止宽限 3700 秒不是模型执行总时限。
 
 ### 更换 SOCKS 地址
 
@@ -34,8 +34,8 @@ Mac 公网 SOCKS 的完整内核隔离仍需开发独立方案，因此当前 Ma
 ## 已验证与未验证
 
 - Linux ARM64 闭网容器：nftables 真实加载；允许端点成功、错误 IP/端口及 UDP 拒绝、其他 UID 不受影响、空策略全部拒绝。
-- Linux systemd：配置语法检查通过；未在真实宿主机启动这些服务。
+- Linux systemd：独立 Ubuntu AMD64 VM 实际自启、整机重启、崩溃恢复、策略失败及恢复通过；安装器权限缺陷已修复。
 - Mac：临时受限子进程实际连接本机允许端口成功，错误端口和 UDP 拒绝；未修改系统全局防火墙。
-- Linux AMD64：已交叉编译，目标机内核、服务用户、启动顺序和资源限制需独立验收。
+- Linux AMD64：独立完整 x86_64 VM 已运行候选二进制，实际 CPU/内存限制通过；原生机器性能与生产部署结构仍需目标验收。见 [实测报告](../tests/AMD64_SYSTEMD_ACCEPTANCE_CN.md)。
 
 测试文件见 `tests/codex_deploy_test.py`、`tests/codex_linux_policy.py`、`tests/codex_mac_policy.py`；正式迁移现有 Claude 账号不在本目录的任务范围。

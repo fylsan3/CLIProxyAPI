@@ -1,0 +1,20 @@
+--- 4be7572f44abd6bb623c37f3e5b6ff21a352abe6:source/internal/runtime/executor/helps/claude_input_tokens.go
++++ source/internal/runtime/executor/helps/claude_input_tokens.go
+@@ -36,6 +36,9 @@
+ 	enabled := sourceFormat == sdktranslator.FormatClaude &&
+ 		upstreamFormat != sdktranslator.FormatClaude &&
+ 		responseFormat == sdktranslator.FormatClaude
++	if !enabled {
++		originalRequest = nil
++	}
+ 	return &ClaudeInputTokenState{
+ 		upstreamFormat:  upstreamFormat,
+ 		responseFormat:  responseFormat,
+@@ -317,6 +320,7 @@
+ 			continue
+ 		}
+ 		state.handled = true
++		state.originalRequest = nil
+ 		chunks[i] = updated
+ 		break
+ 	}

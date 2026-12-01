@@ -40,6 +40,10 @@ def install(package):
         rules = nft_rules(spec['endpoints'], uid)
         subprocess.run(['/usr/sbin/nft', '--check', '-f', '-'], input=rules, text=True, check=True)
         config.mkdir(mode=0o755)
+        # umask 0077 protects private state but would turn this public,
+        # credential-free policy directory into 0700. The bridge UID must
+        # traverse it to read endpoints.json; file modes alone are insufficient.
+        config.chmod(0o755)
         for name, content in [('egress.nft', rules), ('endpoints.json', (package/'endpoints.json').read_text())]:
             (config/name).write_text(content); (config/name).chmod(0o644)
         for name in ('cpa-codex-bridge.service', 'cpa-codex-firewall.service'):

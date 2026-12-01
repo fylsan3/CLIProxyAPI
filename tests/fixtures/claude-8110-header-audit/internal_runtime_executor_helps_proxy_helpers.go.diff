@@ -1,0 +1,20 @@
+--- 4be7572f44abd6bb623c37f3e5b6ff21a352abe6:source/internal/runtime/executor/helps/proxy_helpers.go
++++ src/internal/runtime/executor/helps/proxy_helpers.go
+@@ -5,6 +5,7 @@
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"fmt"
++	"github.com/router-for-me/CLIProxyAPI/v8/sdk/codexbridge"
+ 	"net"
+ 	"net/http"
+ 	"strings"
+@@ -579,6 +580,9 @@
+ }
+ 
+ func effectiveProxyURL(ctx context.Context, cfg *config.Config, auth *cliproxyauth.Auth) string {
++	if codexbridge.Enabled() && auth != nil && auth.Provider == "codex" {
++		return codexbridge.Require(auth.ProxyURL)
++	}
+ 	if proxyURL := cliproxyexecutor.RequestProxyURL(ctx); proxyURL != "" {
+ 		return proxyURL
+ 	}

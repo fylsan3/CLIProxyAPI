@@ -1,0 +1,291 @@
+{
+  "baseline_commit": "4be7572f44abd6bb623c37f3e5b6ff21a352abe6",
+  "candidate_commit": "9bcd7a96483d3c0b868d8fb43bbea437f8ab7bc8",
+  "production_changed": false,
+  "real_accounts_used": false,
+  "new_network_requests": false,
+  "policy_sha256": "983194c8dcee0166fc9321e8b620816524d559dd491148c51b2f2990e67813dd",
+  "policy_unchanged": true,
+  "native_header_functions_unchanged": true,
+  "profiles": {
+    "model": {
+      "set": {
+        "user-agent": "claude-cli/${client_version} (external, sdk-cli)",
+        "x-stainless-os": "${platform_os}",
+        "x-stainless-arch": "${platform_arch}",
+        "x-stainless-runtime": "node",
+        "x-stainless-runtime-version": "v26.12.1",
+        "x-stainless-lang": "js",
+        "x-stainless-package-version": "0.128.0",
+        "x-app": "cli",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "anthropic-version": "2023-06-01",
+        "accept": "application/json",
+        "accept-encoding": "gzip, deflate, br, zstd"
+      }
+    },
+    "token": {
+      "set": {
+        "accept": "application/json, text/plain, */*",
+        "content-type": "application/json",
+        "user-agent": "axios/1.15.2",
+        "accept-encoding": "gzip, compress, deflate, br",
+        "connection": "keep-alive"
+      },
+      "delete": [
+        "cache-control"
+      ],
+      "close": false
+    },
+    "profile": {
+      "set": {
+        "accept": "application/json, text/plain, */*",
+        "content-type": "application/json",
+        "user-agent": "claude-code/${client_version}",
+        "accept-encoding": "gzip, compress, deflate, br",
+        "connection": "keep-alive",
+        "cache-control": "no-cache"
+      },
+      "delete": [],
+      "close": false
+    },
+    "roles": {
+      "set": {
+        "accept": "application/json, text/plain, */*",
+        "content-type": "application/json",
+        "user-agent": "claude-code/${client_version}",
+        "accept-encoding": "gzip, compress, deflate, br",
+        "connection": "keep-alive"
+      },
+      "delete": [
+        "content-type",
+        "cache-control"
+      ],
+      "close": false
+    },
+    "usage": {
+      "set": {
+        "accept": "application/json, text/plain, */*",
+        "content-type": "application/json",
+        "user-agent": "claude-cli/${client_version} (external, sdk-cli)",
+        "accept-encoding": "gzip, compress, deflate, br",
+        "connection": "keep-alive",
+        "anthropic-beta": "oauth-2025-04-20"
+      },
+      "delete": [
+        "cache-control"
+      ],
+      "close": false
+    },
+    "native_usage": {
+      "set": {
+        "accept": "application/json, text/plain, */*",
+        "content-type": "application/json",
+        "user-agent": "claude-code/${client_version}",
+        "accept-encoding": "gzip, compress, deflate, br",
+        "connection": "keep-alive",
+        "cache-control": "no-cache"
+      },
+      "delete": [],
+      "close": false
+    }
+  },
+  "client_version": "2.1.331",
+  "files": [
+    {
+      "target": "cmd/server/offline_account_info.go",
+      "before_path": "src/cmd/server/offline_account_info.go",
+      "after_path": "src/cmd/server/offline_account_info.go",
+      "unchanged": true,
+      "before_sha256": "1f0b039ad17693f4a6f84ee17a2b5e4460075472ed240b26763aa01a5434450b",
+      "after_sha256": "1f0b039ad17693f4a6f84ee17a2b5e4460075472ed240b26763aa01a5434450b"
+    },
+    {
+      "target": "cmd/server/offline_header_policy.go",
+      "before_path": "src/cmd/server/offline_header_policy.go",
+      "after_path": "src/cmd/server/offline_header_policy.go",
+      "unchanged": true,
+      "before_sha256": "8a6cca47c5f9329e764bd3490bd8ce7365cb54362e2c61427af73ca3590f22f1",
+      "after_sha256": "8a6cca47c5f9329e764bd3490bd8ce7365cb54362e2c61427af73ca3590f22f1"
+    },
+    {
+      "target": "cmd/server/offline_refresh_controller.go",
+      "before_path": "src/cmd/server/offline_refresh_controller.go",
+      "after_path": "src/cmd/server/offline_refresh_controller.go",
+      "unchanged": true,
+      "before_sha256": "8bca1e6f8bda5dc2fb9a2329caed671ea7aa55333671089f3e6bbc7ae0f1c996",
+      "after_sha256": "8bca1e6f8bda5dc2fb9a2329caed671ea7aa55333671089f3e6bbc7ae0f1c996"
+    },
+    {
+      "target": "cmd/server/offline_worker_entry.go",
+      "before_path": "src/cmd/server/offline_worker_entry.go",
+      "after_path": "src/cmd/server/offline_worker_entry.go",
+      "unchanged": true,
+      "before_sha256": "febf25a52d8aa55dcbe8caf5c40ef16b5e57581b6862761abd18d081d05cc173",
+      "after_sha256": "febf25a52d8aa55dcbe8caf5c40ef16b5e57581b6862761abd18d081d05cc173"
+    },
+    {
+      "target": "internal/accountheaders/policy.go",
+      "before_path": "src/internal/accountheaders/policy.go",
+      "after_path": "src/internal/accountheaders/policy.go",
+      "unchanged": true,
+      "before_sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb",
+      "after_sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb"
+    },
+    {
+      "target": "internal/auth/claude/anthropic_auth.go",
+      "before_path": "src/internal/auth/claude/anthropic_auth.go",
+      "after_path": "src/internal/auth/claude/anthropic_auth.go",
+      "unchanged": true,
+      "before_sha256": "2f5d78cb9537a3c23b69efecb076b885c951be0208eb9b3feaea914a3946f91d",
+      "after_sha256": "2f5d78cb9537a3c23b69efecb076b885c951be0208eb9b3feaea914a3946f91d"
+    },
+    {
+      "target": "internal/auth/claude/container_account.go",
+      "before_path": "src/internal/auth/claude/container_account.go",
+      "after_path": "src/internal/auth/claude/container_account.go",
+      "unchanged": true,
+      "before_sha256": "fe175275410d6073c7acf123a2e094fa53a7b6243dd5b7c57f47089659437cfc",
+      "after_sha256": "fe175275410d6073c7acf123a2e094fa53a7b6243dd5b7c57f47089659437cfc"
+    },
+    {
+      "target": "internal/auth/claude/container_auth.go",
+      "before_path": "src/internal/auth/claude/container_auth.go",
+      "after_path": "src/internal/auth/claude/container_auth.go",
+      "unchanged": true,
+      "before_sha256": "c0ed7db2d3b11bb4e7613c5e824d7fba832f87128f69357992263b646b21fc88",
+      "after_sha256": "c0ed7db2d3b11bb4e7613c5e824d7fba832f87128f69357992263b646b21fc88"
+    },
+    {
+      "target": "internal/auth/claude/oauth_server.go",
+      "before_path": "src/internal/auth/claude/oauth_server.go",
+      "after_path": "src/internal/auth/claude/oauth_server.go",
+      "unchanged": true,
+      "before_sha256": "ef499c3e86ccd60b00a18fa5f1a458b137c769f9c32fbb6137ee30fc5edeaa2a",
+      "after_sha256": "ef499c3e86ccd60b00a18fa5f1a458b137c769f9c32fbb6137ee30fc5edeaa2a"
+    },
+    {
+      "target": "internal/auth/claude/offline_auth.go",
+      "before_path": "src/internal/auth/claude/offline_auth.go",
+      "after_path": "src/internal/auth/claude/offline_auth.go",
+      "unchanged": true,
+      "before_sha256": "d579f40c7268d128509135b7ac425f66e6c8de0b4eda978fb0954f95ddd199f1",
+      "after_sha256": "d579f40c7268d128509135b7ac425f66e6c8de0b4eda978fb0954f95ddd199f1"
+    },
+    {
+      "target": "internal/auth/claude/utls_transport.go",
+      "before_path": "src/internal/auth/claude/utls_transport.go",
+      "after_path": "src/internal/auth/claude/utls_transport.go",
+      "unchanged": true,
+      "before_sha256": "f1e83536916fb15b415ae704848d34d53fc109c1d2f52a89ec5a400097611697",
+      "after_sha256": "f1e83536916fb15b415ae704848d34d53fc109c1d2f52a89ec5a400097611697"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_cloaking.go",
+      "before_path": "src/internal/runtime/executor/claude_executor_cloaking.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_cloaking.go",
+      "unchanged": false,
+      "before_sha256": "12f4add7150afb94c8f64e1eb7491e5b4f09908463622cb82b7ede370d50a062",
+      "after_sha256": "b39cc025b234506a64d1b4206aaf121728dff5a39cb5428d79dcc75435fdb0b7",
+      "diff": "internal_runtime_executor_claude_executor_cloaking.go.diff"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_container.go",
+      "before_path": "src/internal/runtime/executor/claude_executor_container.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_container.go",
+      "unchanged": true,
+      "before_sha256": "ad1b1b29b003e7bd2dd1d3e33497e8afc798b1890dc8d70b78c5bbb2e7a9bc5a",
+      "after_sha256": "ad1b1b29b003e7bd2dd1d3e33497e8afc798b1890dc8d70b78c5bbb2e7a9bc5a"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_execute.go",
+      "before_path": "source/internal/runtime/executor/claude_executor_execute.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_execute.go",
+      "unchanged": true,
+      "before_sha256": "4c0d29703e0287444b91b171428bfc5fe232d9ea9929ce1ca36af23779ce96f5",
+      "after_sha256": "4c0d29703e0287444b91b171428bfc5fe232d9ea9929ce1ca36af23779ce96f5"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_fast_error.go",
+      "before_path": "source/internal/runtime/executor/claude_executor_fast_error.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_fast_error.go",
+      "unchanged": true,
+      "before_sha256": "79511b4e3f301fccc3b26d86fe5479d19e7bd2e3d973bb24efb7e5648277dfe9",
+      "after_sha256": "79511b4e3f301fccc3b26d86fe5479d19e7bd2e3d973bb24efb7e5648277dfe9"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_request.go",
+      "before_path": "source/internal/runtime/executor/claude_executor_request.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_request.go",
+      "unchanged": false,
+      "before_sha256": "5e49ce1cd029636523a8d203880d5b276ab72fe3d67cce7c4a3025fe29a7a897",
+      "after_sha256": "5f62e601b404a34f9023ff3bf422f926ca997107fbb090606f80846b7c1d6e71",
+      "diff": "internal_runtime_executor_claude_executor_request.go.diff"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_stream.go",
+      "before_path": "src/internal/runtime/executor/claude_executor_stream.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_stream.go",
+      "unchanged": true,
+      "before_sha256": "64f2ff352c3e836720cdccbaa4443d614b82a210d904a19ba2d9dd09e13edb33",
+      "after_sha256": "64f2ff352c3e836720cdccbaa4443d614b82a210d904a19ba2d9dd09e13edb33"
+    },
+    {
+      "target": "internal/runtime/executor/claude_executor_tokens.go",
+      "before_path": "src/internal/runtime/executor/claude_executor_tokens.go",
+      "after_path": "src/internal/runtime/executor/claude_executor_tokens.go",
+      "unchanged": true,
+      "before_sha256": "5c8e586704284430d923d0b9a1e228dc3e9eb6072722166e094d43582f755f09",
+      "after_sha256": "5c8e586704284430d923d0b9a1e228dc3e9eb6072722166e094d43582f755f09"
+    },
+    {
+      "target": "sdk/api/handlers/claude/code_handlers.go",
+      "before_path": "src/sdk/api/handlers/claude/code_handlers.go",
+      "after_path": "src/sdk/api/handlers/claude/code_handlers.go",
+      "unchanged": false,
+      "before_sha256": "22a84b3ddcaa79c0c92f3debea29e705551603bba6520b6cdef54651a245245e",
+      "after_sha256": "318e5700eed7c56db877d792a0628b9ccc51e0869c8e2e6a8d193be2420c85bd",
+      "diff": "sdk_api_handlers_claude_code_handlers.go.diff"
+    },
+    {
+      "target": "sdk/auth/claude.go",
+      "before_path": "src/sdk/auth/claude.go",
+      "after_path": "src/sdk/auth/claude.go",
+      "unchanged": true,
+      "before_sha256": "aa0c728b6feb83f53d1da6531da42b395a4bb07b54316dbc4fd283e2303589d1",
+      "after_sha256": "aa0c728b6feb83f53d1da6531da42b395a4bb07b54316dbc4fd283e2303589d1"
+    },
+    {
+      "target": "internal/runtime/executor/helps/proxy_helpers.go",
+      "before_path": "source/internal/runtime/executor/helps/proxy_helpers.go",
+      "after_path": "src/internal/runtime/executor/helps/proxy_helpers.go",
+      "unchanged": false,
+      "before_sha256": "f52d9081d91eaeb4060eeb95163cff11c49e8ba87bc862dfcb18f1479107165a",
+      "after_sha256": "61c0be9efaa0bd6c088ddbee01a500fa18362cc9f34c09d6f0b770daae6e0058",
+      "diff": "internal_runtime_executor_helps_proxy_helpers.go.diff"
+    },
+    {
+      "target": "internal/runtime/executor/helps/claude_input_tokens.go",
+      "before_path": "source/internal/runtime/executor/helps/claude_input_tokens.go",
+      "after_path": "source/internal/runtime/executor/helps/claude_input_tokens.go",
+      "unchanged": false,
+      "before_sha256": "9770de33f8f216c27170e497d3342db2963e89038e52d2058b93ef7a48db6638",
+      "after_sha256": "0b7752d18f12e41c4322cf1114f8356472c379a11a282048e6269f5ca3278a11",
+      "diff": "internal_runtime_executor_helps_claude_input_tokens.go.diff"
+    }
+  ],
+  "historical_capture": {
+    "path": "tests/fixtures/upgrade-8110/worker-wire.json",
+    "sha256": "8c78b75ab237ca8e3543ae122cbedc44e0ac5b7e47fb9b7171b0dda280290e6d",
+    "coverage": "native OAuth methods plus actual providerTransport; not full broker/container boot or official upstream",
+    "not_a_new_capture": true
+  },
+  "notes": [
+    "Model 12-field overrides, OAuth/token/refresh/profile/roles/usage policy and final sender unchanged.",
+    "cc_version base remains the shared client_version; suffix generation unchanged.",
+    "Advisor tool detection/system layout and non-Claude routing changed; this is not a claim all Claude-adjacent code is identical.",
+    "Native model fallback may include the CPA build version when no final container override applies; prior capture deliberately fixes buildinfo.Version to 8.1.1.",
+    "Native usage and container-final usage have distinct pre-existing profiles; do not conflate the paths.",
+    "No latest official Claude Code comparison or production packet capture was performed in this read-only upgrade audit."
+  ]
+}

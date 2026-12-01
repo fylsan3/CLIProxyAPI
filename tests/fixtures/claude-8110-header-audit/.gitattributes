@@ -1,0 +1,2 @@
+# Unified-diff context deliberately preserves original indentation and spaces.
+*.diff -whitespace

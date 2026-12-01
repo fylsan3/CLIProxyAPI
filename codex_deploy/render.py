@@ -112,6 +112,7 @@ CapabilityBoundingSet=
 InaccessiblePaths=-/var/lib/cpa-central -/var/lib/cpa-broker -/run/docker.sock -/var/run/docker.sock
 MemoryHigh=96M
 MemoryMax=160M
+MemorySwapMax=0
 TasksMax=64
 CPUQuota=50%
 LimitNOFILE=512

@@ -1,0 +1,77 @@
+{
+  "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "virtualization": "QEMU TCG full x86_64 guest on ARM64 Mac; not native CPU performance",
+  "production_changed": false,
+  "real_accounts_used": false,
+  "checks": [
+    {
+      "name": "central-cold-start-and-claude-with-bridge-masked",
+      "passed": true
+    },
+    {
+      "name": "native-amd64-binaries-systemd-socks-and-claude-synthetic-replies",
+      "passed": true,
+      "binary_hashes": {
+        "cli-proxy-api-linux-amd64": "82bb133c1ee64e6f4db2d0bd4eea7e1110dade533dd48982c44e26c126c7dfa0",
+        "codex-bridge-linux-amd64": "dcefd685eed3b6421d64d9819236fb215ede6afeb0c8847140fbd36ab10c9300"
+      }
+    },
+    {
+      "name": "whole-guest-reboot-autostart-persisted-account-and-proxy",
+      "passed": true,
+      "before_boot": "d52c028c-e539-46fb-8ce2-817b48c1faf5",
+      "after_boot": "040f25b9-bc34-4d17-8fc4-1a6638e4c75c",
+      "credentials_unchanged": true,
+      "firewall_before_bridge": "systemd-tmpfiles-setup.service cpa-codex-firewall.service -.mount sysinit.target cpa-fixture-offline.service network-online.target system.slice systemd-remount-fs.service basic.target systemd-journald.socket tmp.mount"
+    },
+    {
+      "name": "actual-bridge-cgroup-cpu-throttled-claude-responds",
+      "passed": true,
+      "limits": {
+        "memory.high": "100663296",
+        "memory.max": "167772160",
+        "cpu.max": "50000 100000",
+        "pids.max": "64"
+      },
+      "throttled_periods": 80,
+      "open_files_limit": 512
+    },
+    {
+      "name": "systemd-crash-restart-new-codex-task-central-unchanged",
+      "passed": true,
+      "old_bridge_pid": 1125,
+      "new_bridge_pid": 1234
+    },
+    {
+      "name": "actual-bridge-cgroup-memory-cap-enforced",
+      "passed": true,
+      "killed_fixture_pid": 1277,
+      "central_pid_unchanged": true,
+      "systemd_restarts": 1,
+      "soft_limit_temporarily_lifted_for_hard_cap_probe": true,
+      "soft_limit_restored": "100663296"
+    },
+    {
+      "name": "fixed-installer-policy-permissions-no-automatic-restarts",
+      "passed": true,
+      "directory_mode": "0755",
+      "central_pid_unchanged": true
+    },
+    {
+      "name": "failed-systemd-firewall-blocks-only-bridge-retains-deny-rules",
+      "passed": true,
+      "central_pid_unchanged": true
+    },
+    {
+      "name": "firewall-config-rollback-restores-codex-without-central-restart",
+      "passed": true
+    },
+    {
+      "name": "bridge-swap-disabled-in-actual-cgroup",
+      "passed": true,
+      "memory_swap_max": "0",
+      "guest_has_swap_device": false
+    }
+  ]
+}

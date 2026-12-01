@@ -1,0 +1,9 @@
+MemoryCurrent=1519616
+MemoryPeak=1970176
+TasksCurrent=6
+CPUQuotaPerSecUSec=500ms
+MemoryHigh=100663296
+MemoryMax=167772160
+MemorySwapMax=0
+TasksMax=64
+LimitNOFILE=512

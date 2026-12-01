@@ -38,7 +38,7 @@ Codex 不创建账号容器。原生 CPA 负责账号选择、协议处理、重
 
 统一构建会产出 central/codex-bridge-linux-arm64、central/codex-bridge-linux-amd64 或 Mac 的 central/codex-bridge。使用绝对路径启动桥接器，参数为 `-state-dir` 和 `-socket-dir`；中央环境变量 `CPA_CODEX_EGRESS_DIR` 必须指向同一 socket-dir。该变量缺省时新增 Codex 模式关闭，Claude 仍按原路径运行。
 
-独立安装器已加入 Linux systemd 和 Mac LaunchAgent 配置。Linux 用不同运行用户和通信组；私有目录 0700、代理文件 0600、共享 socket 0660。中央不读取桥接代理密码目录。安装流程不重启现有服务；宿主机开机验收仍待进行。详见 [安装设计](../codex_deploy/README_CN.md)。
+独立安装器已加入 Linux systemd 和 Mac LaunchAgent 配置。Linux 用不同运行用户和通信组；私有目录 0700、代理文件 0600、共享 socket 0660。中央不读取桥接代理密码目录。安装流程不重启现有服务；独立完整 AMD64 Ubuntu VM 的开机、重启和实际资源限制已验收；生产主机未安装。详见 [安装设计](../codex_deploy/README_CN.md)。
 
 ## 页面与调用入口
 
@@ -64,10 +64,12 @@ Codex 不创建账号容器。原生 CPA 负责账号选择、协议处理、重
 
 ## 下一步
 
-1. 新 Codex Linux AMD64 隔离宿主机验收：服务用户、开机依赖、内核策略、资源限制和回滚；不重复迁移 Claude 账号。
+1. 独立 Linux AMD64 自启、重启、资源限制及配置回滚已通过，见 [报告](../tests/AMD64_SYSTEMD_ACCEPTANCE_CN.md)。接下来核对真实目标部署结构并做跨版本回滚演练；不重复迁移 Claude 账号。
 2. 完成一小时长任务/静默任务的期限审查与实测，以及非专用入口和极端大回复的资源边界；Mac 公网 SOCKS 内核隔离另有开发缺口。
 3. 上述通过后再准备正式发布包；真实 Codex 最小验证另按授权执行，NewAPI 仅在测试环境接入。
 
 管理页的 8 项实际浏览器交互已通过虚构接口验证；嵌入正式管理登录后的完整发布页验收仍属于目标候选验收。结果见 [candidate3 报告](../tests/CODEX_CANDIDATE3_ACCEPTANCE_CN.md)。
 
 既有浏览器登录/验证/回调、一小时任务、重置卡和请求头重复覆盖审计仍保留待办，没有因本候选通过而标记完成。OAuth、Go 请求头、cc_version 三项本轮保留原值，打包联动提醒仍触发。
+
+Claude 请求头专项复核：模型 12 项覆盖、OAuth/刷新/资料/角色/用量策略及正文基础版本均与升级前一致。具体差异与原生兜底例外见 [专项报告](../tests/CLAUDE_8110_HEADER_AUDIT_CN.md)。

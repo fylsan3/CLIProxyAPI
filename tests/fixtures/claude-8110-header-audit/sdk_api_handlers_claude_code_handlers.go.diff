@@ -1,0 +1,102 @@
+--- 4be7572f44abd6bb623c37f3e5b6ff21a352abe6:src/sdk/api/handlers/claude/code_handlers.go
++++ src/sdk/api/handlers/claude/code_handlers.go
+@@ -12,6 +12,7 @@
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"github.com/router-for-me/CLIProxyAPI/v8/sdk/codexbridge"
+ 	"io"
+ 	"net/http"
+ 	"os"
+@@ -89,13 +90,21 @@
+ 		return
+ 	}
+ 
+-	if os.Getenv("CPA_CONTAINER_ROUTING") == "1" || strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "test-project-") {
++	if (os.Getenv("CPA_CONTAINER_ROUTING") == "1" && !util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String())) || strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "test-project-") {
+ 		if h.LocalProjectMessages == nil {
+ 			c.Status(503)
+ 			return
+ 		}
+ 		h.LocalProjectMessages(c, rawJSON)
+ 		return
++	}
++	if util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String()) {
++		if !codexbridge.AcquireTask() {
++			c.Header("Retry-After", "1")
++			c.JSON(429, gin.H{"error": "codex_capacity_reached"})
++			return
++		}
++		defer codexbridge.ReleaseTask()
+ 	}
+ 	if strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "console/") {
+ 		if h.ConsoleMessages == nil {
+@@ -146,13 +155,21 @@
+ 		return
+ 	}
+ 
+-	if os.Getenv("CPA_CONTAINER_ROUTING") == "1" {
++	if os.Getenv("CPA_CONTAINER_ROUTING") == "1" && !util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String()) {
+ 		if h.LocalProjectMessages == nil {
+ 			c.Status(503)
+ 			return
+ 		}
+ 		h.LocalProjectMessages(c, rawJSON)
+ 		return
++	}
++	if util.NativeCodexModel(ojson.GetBytesNoCopy(rawJSON, "model").String()) {
++		if !codexbridge.AcquireTask() {
++			c.Header("Retry-After", "1")
++			c.JSON(429, gin.H{"error": "codex_capacity_reached"})
++			return
++		}
++		defer codexbridge.ReleaseTask()
+ 	}
+ 	if strings.HasPrefix(ojson.GetBytesNoCopy(rawJSON, "model").String(), "console/") {
+ 		c.JSON(501, gin.H{"type": "error", "error": gin.H{"type": "api_error", "message": "console_channel_supports_messages_only"}})
+@@ -781,7 +798,45 @@
+ 		}
+ 	}
+ 
++	message = normalizeClaudePromptTooLongMessage(errType, message)
+ 	return errType, message
++}
++
++// normalizeClaudePromptTooLongMessage adds Anthropic's canonical "prompt is too long: "
++// prefix to Google/Gemini invalid_request_error token-limit messages so Claude clients
++// can recognize context overflow and trigger automatic compaction.
++func normalizeClaudePromptTooLongMessage(errType, message string) string {
++	if errType != "invalid_request_error" {
++		return message
++	}
++	lower := strings.ToLower(message)
++	if strings.HasPrefix(lower, "prompt is too long") {
++		return message
++	}
++	if isGoogleInputTokenExceededMessage(lower) {
++		return "prompt is too long: " + message
++	}
++	return message
++}
++
++func isGoogleInputTokenExceededMessage(lower string) bool {
++	const tokenPhrase = "input token count"
++	for remaining := lower; ; {
++		idx := strings.Index(remaining, tokenPhrase)
++		if idx < 0 {
++			return false
++		}
++		rest := strings.TrimSpace(remaining[idx+len(tokenPhrase):])
++		if strings.HasPrefix(rest, "(") {
++			if end := strings.Index(rest, ")"); end >= 0 {
++				rest = strings.TrimSpace(rest[end+1:])
++			}
++		}
++		if strings.HasPrefix(rest, "exceeds the maximum") {
++			return true
++		}
++		remaining = remaining[idx+len(tokenPhrase):]
++	}
+ }
+ 
+ func claudeErrorTypeFromStatus(status int) string {
