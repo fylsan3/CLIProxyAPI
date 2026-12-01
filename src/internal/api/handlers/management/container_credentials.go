@@ -91,6 +91,29 @@ func (h *Handler) ContainerCredentials(c *gin.Context) {
 		item["container_observation"] = project.State["account_observation"]
 		item["quota"] = project.State["quota_observation"]
 		item["container_dispatch"] = project.State["model_dispatch"]
+		// These values are already published by the worker health contract.
+		// Expose only the non-secret fields required by management consumers.
+		for target, source := range map[string]string{
+			"last_refresh": "last_refresh", "access_token_expires_at": "expires",
+			"next_refresh": "next_refresh", "renewal_state": "renewal_state",
+			"refresh_error": "refresh_issue",
+		} {
+			if value, ok := project.State[source].(string); ok && value != "" {
+				item[target] = value
+			}
+		}
+		if value, ok := project.State["requires_sign_in"].(bool); ok {
+			item["requires_sign_in"] = value
+		}
+		if values, ok := project.State["subscription"].(map[string]any); ok {
+			subscription := gin.H{}
+			for _, key := range []string{"subscription_type", "plan_type", "rate_limit_tier"} {
+				if value, ok := values[key].(string); ok && len(value) < 100 {
+					subscription[key] = value
+				}
+			}
+			item["subscription"] = subscription
+		}
 		item["container_capabilities"] = gin.H{"version": 1, "account_update": true, "token_refresh": true, "reset_grant": false, "reset_grant_read": true}
 		if !retry.IsZero() {
 			item["next_retry_after"] = retry
