@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "connection_limit": 64,
+    "proxies": [
+      {
+        "active_connections": 0,
+        "allowed_by_installation": true,
+        "enabled": true,
+        "endpoint": "socks5h://127.0.0.1:19080",
+        "has_credentials": true,
+        "id": "a",
+        "max_connections": 8,
+        "reference": "cpa-socks://a"
+      }
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "baseline": "8bf98128c9c408e274daaa157d6edec7c4f098a3",
+  "scope": "Codex WebSocket idle timeout only; source input comparison, no real account capture",
+  "checks": {
+    "model_overrides": {
+      "label": "模型请求 12 项覆盖",
+      "files": {
+        "src/internal/accountheaders/policy.go": {
+          "sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb",
+          "unchanged_from_HEAD": true
+        },
+        "src/cmd/server/offline_header_policy.go": {
+          "sha256": "8a6cca47c5f9329e764bd3490bd8ce7365cb54362e2c61427af73ca3590f22f1",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/runtime/executor/claude_executor_request.go": {
+          "sha256": "5f62e601b404a34f9023ff3bf422f926ca997107fbb090606f80846b7c1d6e71",
+          "unchanged_from_HEAD": true
+        }
+      },
+      "changed": false
+    },
+    "oauth_exchange_refresh": {
+      "label": "OAuth 换令牌与刷新请求头",
+      "files": {
+        "src/internal/accountheaders/policy.go": {
+          "sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/auth/claude/anthropic_auth.go": {
+          "sha256": "2f5d78cb9537a3c23b69efecb076b885c951be0208eb9b3feaea914a3946f91d",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/auth/claude/container_auth.go": {
+          "sha256": "c0ed7db2d3b11bb4e7613c5e824d7fba832f87128f69357992263b646b21fc88",
+          "unchanged_from_HEAD": true
+        },
+        "src/cmd/server/offline_refresh_controller.go": {
+          "sha256": "8bca1e6f8bda5dc2fb9a2329caed671ea7aa55333671089f3e6bbc7ae0f1c996",
+          "unchanged_from_HEAD": true
+        }
+      },
+      "changed": false
+    },
+    "profile_roles": {
+      "label": "profile、roles 请求头",
+      "files": {
+        "src/internal/accountheaders/policy.go": {
+          "sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/auth/claude/anthropic_auth.go": {
+          "sha256": "2f5d78cb9537a3c23b69efecb076b885c951be0208eb9b3feaea914a3946f91d",
+          "unchanged_from_HEAD": true
+        },
+        "src/cmd/server/offline_account_info.go": {
+          "sha256": "1f0b039ad17693f4a6f84ee17a2b5e4460075472ed240b26763aa01a5434450b",
+          "unchanged_from_HEAD": true
+        }
+      },
+      "changed": false
+    },
+    "usage": {
+      "label": "用量查询请求头",
+      "files": {
+        "src/internal/accountheaders/policy.go": {
+          "sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/auth/claude/container_account.go": {
+          "sha256": "fe175275410d6073c7acf123a2e094fa53a7b6243dd5b7c57f47089659437cfc",
+          "unchanged_from_HEAD": true
+        },
+        "src/cmd/server/offline_account_info.go": {
+          "sha256": "1f0b039ad17693f4a6f84ee17a2b5e4460075472ed240b26763aa01a5434450b",
+          "unchanged_from_HEAD": true
+        }
+      },
+      "changed": false
+    },
+    "final_transport": {
+      "label": "容器最终发送层及生效条件",
+      "files": {
+        "src/cmd/server/offline_worker_entry.go": {
+          "sha256": "febf25a52d8aa55dcbe8caf5c40ef16b5e57581b6862761abd18d081d05cc173",
+          "unchanged_from_HEAD": true
+        },
+        "src/cmd/server/offline_header_policy.go": {
+          "sha256": "8a6cca47c5f9329e764bd3490bd8ce7365cb54362e2c61427af73ca3590f22f1",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/util/container_execution_config.go": {
+          "sha256": "ea49ddcf3ff16405bd8c4a9dcef2cd2e0185bb38a2fc36ba1312a7f024f8e22f",
+          "unchanged_from_HEAD": true
+        }
+      },
+      "changed": false
+    },
+    "cc_version": {
+      "label": "cc_version 版本来源、后缀算法及生成条件",
+      "files": {
+        "src/internal/accountheaders/policy.go": {
+          "sha256": "4fd0908d44b9f5e4f1322cbcb1c8d875bb445ba2f1c675660a029a74ecd869bb",
+          "unchanged_from_HEAD": true
+        },
+        "src/internal/runtime/executor/claude_executor_cloaking.go": {
+          "sha256": "b39cc025b234506a64d1b4206aaf121728dff5a39cb5428d79dcc75435fdb0b7",
+          "unchanged_from_HEAD": true
+        },
+        "src/cmd/server/offline_refresh_controller.go": {
+          "sha256": "8bca1e6f8bda5dc2fb9a2329caed671ea7aa55333671089f3e6bbc7ae0f1c996",
+          "unchanged_from_HEAD": true
+        }
+      },
+      "changed": false
+    }
+  },
+  "mapping_unchanged": true,
+  "policy_snapshot_unchanged": true
+}

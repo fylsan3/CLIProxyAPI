@@ -1,0 +1,7 @@
+{
+  "created_test_containers_removed": {
+    "claude": true,
+    "central": true
+  },
+  "production_changed": false
+}

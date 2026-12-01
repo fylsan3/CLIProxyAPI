@@ -1,0 +1,14 @@
+{
+  "cases": 8,
+  "passed": 7,
+  "failed": [
+    "codex-ws-silent"
+  ],
+  "duration_seconds": 3605,
+  "claude_receipts_verified": 4,
+  "duplicate_model_starts": false,
+  "bridge_connections_after": 0,
+  "call_helpers_after": 0,
+  "oom_kills": 0,
+  "source_fixture_sha256": "ab7f1ccf3aeb1c734593e2a2f36ba9e23842d9f1f2bb1280fcb2b79fba713659"
+}

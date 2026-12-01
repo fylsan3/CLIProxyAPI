@@ -1,0 +1,19 @@
+{
+  "nginx_syntax": true,
+  "http_body_preserved": true,
+  "websocket_upgrade_and_frame": true,
+  "observed": [
+    {
+      "kind": "http",
+      "upgrade": null,
+      "connection": null
+    },
+    {
+      "kind": "ws",
+      "upgrade": "websocket",
+      "connection": "upgrade"
+    }
+  ],
+  "production_changed": false,
+  "real_accounts_used": false
+}

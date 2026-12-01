@@ -1,0 +1,60 @@
+{
+  "production_processes_unchanged": true,
+  "test_container_removed": true,
+  "real_accounts_used": false,
+  "network": "none",
+  "host_services_installed": false,
+  "cases": {
+    "ordinary": {
+      "state": "passed",
+      "status": 200,
+      "bytes": 354,
+      "elapsed_seconds": 0.081
+    },
+    "delayed-headers": {
+      "state": "passed",
+      "status": 200,
+      "bytes": 354,
+      "elapsed_seconds": 6.499
+    },
+    "stream-silent": {
+      "state": "passed",
+      "status": 200,
+      "bytes": 609,
+      "elapsed_seconds": 6.728
+    },
+    "websocket-silent": {
+      "state": "passed",
+      "events": 2,
+      "elapsed_seconds": 6.797
+    },
+    "cancel": {
+      "state": "passed",
+      "upstream_disconnected": true
+    },
+    "429-error": {
+      "state": "passed",
+      "status": 429,
+      "message_preserved": true,
+      "raw_bytes_equal_required": false
+    }
+  },
+  "isolation": {
+    "network": "none",
+    "mounts": [],
+    "published_ports": [],
+    "cpu_limit": 0.5,
+    "memory_limit_MiB": 768,
+    "pids_limit": 256,
+    "image": "sha256:7803ca9351c2f3cce7c66f1c3f3097dc42f3d0693e534b886367ec5b0421ee34"
+  },
+  "artifacts": {
+    "real_accounts_used": false,
+    "network": "none",
+    "production_changed": false,
+    "central_sha256": "2d8747b9df5ac5b7a259971e083f2f36a62135ca38fe0c8d7f9f1fb1412ac321",
+    "bridge_sha256": "dcefd685eed3b6421d64d9819236fb215ede6afeb0c8847140fbd36ab10c9300"
+  },
+  "observed_memory_peak_MiB": 132.82,
+  "acceptance_scope": "short target AMD64 native runtime in isolated Docker; not host systemd install or real subscription validation"
+}

@@ -1,0 +1,59 @@
+{
+  "tag": "cpa-long-1796132367",
+  "duration_seconds": 3605,
+  "baseline_seconds": 30,
+  "cooldown_seconds": 120,
+  "platform": "linux/arm64",
+  "network": "none",
+  "production_changed": false,
+  "real_accounts_used": false,
+  "started_at": "2026-12-01T13:39:27.571032+00:00",
+  "containers": {
+    "claude": "d5e50156f6d12379e1c3273fc45b18d63cd64fee654a94edc86c28e257bdbbc3",
+    "central": "2f1eaf48506e3f955807d514fb1abe426844d8fa74e48149e89c07ad3279812c"
+  },
+  "binaries": {
+    "central": "9e2f5f69f77358f127f5e75158ec3e767af29c8d2de31f9f1c0847911740bb18",
+    "bridge": "8e7dfcfecbec10637c2b9736ad0536bf00a4d3c8920721ca2bb4468c0223363e",
+    "worker": "7bf00ddabad8bae3c0f64d97e020406375bbd8023149fe7ed1d433ebbc7fb148"
+  },
+  "tasks_started_at": "2026-12-01T13:40:01.980262+00:00",
+  "done": {
+    "complete": true,
+    "cases": 8,
+    "duration_seconds": 3605
+  },
+  "finished_at": "2026-12-01T14:42:10.374387+00:00",
+  "container_final": {
+    "claude": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 2451490,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-01T13:39:28.097913423Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "SizeRw": 119435264,
+      "SizeRootFs": 2372431872
+    },
+    "central": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 2451605,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-01T13:39:29.638402233Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "SizeRw": 83107840,
+      "SizeRootFs": 2336104448
+    }
+  }
+}

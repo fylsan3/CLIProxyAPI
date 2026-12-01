@@ -1,0 +1,7 @@
+{
+  "id": "sha256:0553d442bb2c697b36d4a02ce68c5d388789e8d989ee4cee1349601a99567a82",
+  "architecture": "arm64",
+  "os": "linux",
+  "size_bytes": 725585927,
+  "purpose": "shared test base; includes optional browser files but browser not started"
+}

@@ -1,0 +1,218 @@
+{
+  "manifest": {
+    "tag": "cpa-long-1796138530",
+    "case_selection": "codex-ws-silent-only",
+    "duration_seconds": 3605,
+    "baseline_seconds": 10,
+    "cooldown_seconds": 120,
+    "platform": "linux/arm64",
+    "network": "none",
+    "production_changed": false,
+    "real_accounts_used": false,
+    "started_at": "2026-12-01T15:22:10.774042+00:00",
+    "containers": {
+      "central": "98f8b9dae26c807faf0bb4448cf12d59b7bb8bc7ec21a5d2dea630c042a27d42"
+    },
+    "binaries": {
+      "central": "1d064b0d7a8f610434df4f705d316341fcdf4f81f30af46b71cb0ff2f2bd6a3c",
+      "bridge": "8e7dfcfecbec10637c2b9736ad0536bf00a4d3c8920721ca2bb4468c0223363e"
+    },
+    "tasks_started_at": "2026-12-01T15:22:23.479898+00:00",
+    "done": {
+      "complete": true,
+      "cases": 1,
+      "duration_seconds": 3605
+    },
+    "finished_at": "2026-12-01T16:24:37.271948+00:00",
+    "container_final": {
+      "central": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 2538113,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-01T15:22:11.163478377Z",
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "SizeRw": 83087360,
+        "SizeRootFs": 2336083968
+      }
+    }
+  },
+  "samples": 372,
+  "resources": {
+    "central": {
+      "baseline": {
+        "sample_count": 2,
+        "memory_current_peak_MiB": 48.62109375,
+        "memory_current_first_MiB": 48.62109375,
+        "memory_current_last_MiB": 48.48046875,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 68.609375,
+            "rss_peak_sampled_MiB": 68.609375,
+            "rss_last_MiB": 68.609375,
+            "rss_high_water_MiB": 68.609375,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.34375,
+            "rss_peak_sampled_MiB": 6.34375,
+            "rss_last_MiB": 6.34375,
+            "rss_high_water_MiB": 6.34375,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 26.6796875,
+            "rss_peak_sampled_MiB": 26.6796875,
+            "rss_last_MiB": 26.6796875,
+            "rss_high_water_MiB": 26.6796875,
+            "cpu_mean_percent_one_core": 0.29812758314975757
+          }
+        },
+        "kernel_memory_peak_MiB": 48.62109375,
+        "cpu_mean_percent_one_core": 0.4964818018053963,
+        "cpu_peak_interval_percent_one_core": 0.4964818018053963
+      },
+      "tasks": {
+        "sample_count": 357,
+        "memory_current_peak_MiB": 50.47265625,
+        "memory_current_first_MiB": 50.359375,
+        "memory_current_last_MiB": 47.9375,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 70.67578125,
+            "rss_peak_sampled_MiB": 70.796875,
+            "rss_last_MiB": 68.5703125,
+            "rss_high_water_MiB": 70.796875,
+            "cpu_mean_percent_one_core": 0.006680605594028608
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.37890625,
+            "rss_peak_sampled_MiB": 6.37890625,
+            "rss_last_MiB": 6.37890625,
+            "rss_high_water_MiB": 6.37890625,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 27.2734375,
+            "rss_peak_sampled_MiB": 27.2734375,
+            "rss_last_MiB": 27.2734375,
+            "rss_high_water_MiB": 27.2734375,
+            "cpu_mean_percent_one_core": 0.05066125908805027
+          }
+        },
+        "kernel_memory_peak_MiB": 50.4765625,
+        "cpu_mean_percent_one_core": 0.33829169883057797,
+        "cpu_peak_interval_percent_one_core": 0.4991977123318361
+      },
+      "cooldown": {
+        "sample_count": 13,
+        "memory_current_peak_MiB": 47.80859375,
+        "memory_current_first_MiB": 47.7421875,
+        "memory_current_last_MiB": 46.9375,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 68.578125,
+            "rss_peak_sampled_MiB": 68.58203125,
+            "rss_last_MiB": 67.86328125,
+            "rss_high_water_MiB": 70.5,
+            "cpu_mean_percent_one_core": 0.016518583773995666
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.3828125,
+            "rss_peak_sampled_MiB": 6.3828125,
+            "rss_last_MiB": 6.3828125,
+            "rss_high_water_MiB": 6.3828125,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 27.03125,
+            "rss_peak_sampled_MiB": 27.03125,
+            "rss_last_MiB": 27.01171875,
+            "rss_high_water_MiB": 27.09765625,
+            "cpu_mean_percent_one_core": 0.024777875660993567
+          }
+        },
+        "kernel_memory_peak_MiB": 50.4765625,
+        "cpu_mean_percent_one_core": 0.31902175656880144,
+        "cpu_peak_interval_percent_one_core": 0.43995357279094205
+      },
+      "last_memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  },
+  "cases": {
+    "codex-ws-silent": {
+      "provider": "codex",
+      "case": "ws-silent",
+      "started_at": 1796138543.602206,
+      "status": 101,
+      "bytes": 523,
+      "events": 2,
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.064
+    }
+  },
+  "claude_receipts": [],
+  "upstream_events": {
+    "central": [
+      {
+        "time": 1796138532.200838,
+        "kind": "socks",
+        "host": "auth.openai.com",
+        "port": 443
+      },
+      {
+        "time": 1796138532.3114333,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796138532.313847,
+        "kind": "start",
+        "provider": "codex",
+        "case": "smoke",
+        "stream": true
+      },
+      {
+        "time": 1796138532.3141732,
+        "kind": "complete",
+        "provider": "codex",
+        "case": "smoke",
+        "duration": 0.0003269989974796772,
+        "chunks": 0
+      },
+      {
+        "time": 1796138543.6065516,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796138543.6557548,
+        "kind": "start",
+        "transport": "websocket",
+        "case": "ws-silent"
+      },
+      {
+        "time": 1796142148.6638665,
+        "kind": "complete",
+        "case": "ws-silent",
+        "duration": 3605.0078760170145,
+        "chunks": 0
+      }
+    ]
+  }
+}

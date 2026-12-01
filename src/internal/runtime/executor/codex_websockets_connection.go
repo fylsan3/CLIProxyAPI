@@ -28,7 +28,8 @@ import (
 
 const (
 	codexResponsesWebsocketBetaHeaderValue = "responses_websockets=2026-02-06"
-	codexResponsesWebsocketIdleTimeout     = 5 * time.Minute
+	// Allow an hour-long silent response plus margin; cancellation still closes the connection.
+	codexResponsesWebsocketIdleTimeout     = 65 * time.Minute
 	codexResponsesWebsocketHandshakeTO     = 30 * time.Second
 )
 

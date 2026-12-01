@@ -1,0 +1,96 @@
+{
+  "claude": {
+    "1001": {
+      "time": 1796134101.62368,
+      "processes": {
+        "28": {
+          "command": [
+            "/opt/native/worker",
+            "serve"
+          ],
+          "KiB": {
+            "Rss": 42544,
+            "Pss": 28773,
+            "Private_Clean": 3008,
+            "Private_Dirty": 21936
+          }
+        },
+        "77": {
+          "command": [
+            "/opt/native/worker",
+            "call"
+          ],
+          "KiB": {
+            "Rss": 35448,
+            "Pss": 22312,
+            "Private_Clean": 0,
+            "Private_Dirty": 19000
+          }
+        },
+        "83": {
+          "command": [
+            "/opt/native/worker",
+            "call"
+          ],
+          "KiB": {
+            "Rss": 35976,
+            "Pss": 22603,
+            "Private_Clean": 0,
+            "Private_Dirty": 19140
+          }
+        },
+        "89": {
+          "command": [
+            "/opt/native/worker",
+            "call"
+          ],
+          "KiB": {
+            "Rss": 35388,
+            "Pss": 22260,
+            "Private_Clean": 0,
+            "Private_Dirty": 18936
+          }
+        }
+      }
+    },
+    "1002": {
+      "time": 1796134101.6767037,
+      "processes": {}
+    }
+  },
+  "central": {
+    "1001": {
+      "time": 1796134101.7210913,
+      "processes": {
+        "15": {
+          "command": [
+            "/lab/bridge",
+            "-socket-dir"
+          ],
+          "KiB": {
+            "Rss": 6708,
+            "Pss": 6704,
+            "Private_Clean": 5260,
+            "Private_Dirty": 1444
+          }
+        },
+        "21": {
+          "command": [
+            "/lab/central",
+            "-config"
+          ],
+          "KiB": {
+            "Rss": 75900,
+            "Pss": 75896,
+            "Private_Clean": 45752,
+            "Private_Dirty": 30144
+          }
+        }
+      }
+    },
+    "1002": {
+      "time": 1796134101.761884,
+      "processes": {}
+    }
+  }
+}

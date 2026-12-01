@@ -1,0 +1,681 @@
+{
+  "manifest": {
+    "tag": "cpa-long-1796132367",
+    "duration_seconds": 3605,
+    "baseline_seconds": 30,
+    "cooldown_seconds": 120,
+    "platform": "linux/arm64",
+    "network": "none",
+    "production_changed": false,
+    "real_accounts_used": false,
+    "started_at": "2026-12-01T13:39:27.571032+00:00",
+    "containers": {
+      "claude": "d5e50156f6d12379e1c3273fc45b18d63cd64fee654a94edc86c28e257bdbbc3",
+      "central": "2f1eaf48506e3f955807d514fb1abe426844d8fa74e48149e89c07ad3279812c"
+    },
+    "binaries": {
+      "central": "9e2f5f69f77358f127f5e75158ec3e767af29c8d2de31f9f1c0847911740bb18",
+      "bridge": "8e7dfcfecbec10637c2b9736ad0536bf00a4d3c8920721ca2bb4468c0223363e",
+      "worker": "7bf00ddabad8bae3c0f64d97e020406375bbd8023149fe7ed1d433ebbc7fb148"
+    },
+    "tasks_started_at": "2026-12-01T13:40:01.980262+00:00",
+    "done": {
+      "complete": true,
+      "cases": 8,
+      "duration_seconds": 3605
+    },
+    "finished_at": "2026-12-01T14:42:10.374387+00:00",
+    "container_final": {
+      "claude": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 2451490,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-01T13:39:28.097913423Z",
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "SizeRw": 119435264,
+        "SizeRootFs": 2372431872
+      },
+      "central": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 2451605,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-01T13:39:29.638402233Z",
+        "FinishedAt": "0001-01-01T00:00:00Z",
+        "SizeRw": 83107840,
+        "SizeRootFs": 2336104448
+      }
+    }
+  },
+  "samples": 371,
+  "resources": {
+    "claude": {
+      "baseline": {
+        "sample_count": 4,
+        "memory_current_peak_MiB": 55.6484375,
+        "memory_current_first_MiB": 55.27734375,
+        "memory_current_last_MiB": 55.6484375,
+        "processes": {
+          "claude-network": {
+            "rss_first_MiB": 35.4140625,
+            "rss_peak_sampled_MiB": 35.734375,
+            "rss_last_MiB": 35.734375,
+            "rss_high_water_MiB": 35.734375,
+            "cpu_mean_percent_one_core": 0.23267449544248442
+          },
+          "claude-worker": {
+            "rss_first_MiB": 37.85546875,
+            "rss_peak_sampled_MiB": 37.85546875,
+            "rss_last_MiB": 37.85546875,
+            "rss_high_water_MiB": 37.85546875,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 23.01171875,
+            "rss_peak_sampled_MiB": 23.01171875,
+            "rss_last_MiB": 23.01171875,
+            "rss_high_water_MiB": 23.01171875,
+            "cpu_mean_percent_one_core": 0.033239213634640635
+          }
+        },
+        "kernel_memory_peak_MiB": 69.34765625,
+        "cpu_mean_percent_one_core": 0.5855552830732832,
+        "cpu_peak_interval_percent_one_core": 0.6086056038156216
+      },
+      "tasks": {
+        "sample_count": 354,
+        "memory_current_peak_MiB": 122.68359375,
+        "memory_current_first_MiB": 120.7421875,
+        "memory_current_last_MiB": 118.70703125,
+        "processes": {
+          "claude-call-77": {
+            "rss_first_MiB": 34.34765625,
+            "rss_peak_sampled_MiB": 34.62109375,
+            "rss_last_MiB": 34.62109375,
+            "rss_high_water_MiB": 34.62109375,
+            "cpu_mean_percent_one_core": 0.005298296306027591
+          },
+          "claude-call-83": {
+            "rss_first_MiB": 34.9453125,
+            "rss_peak_sampled_MiB": 35.14453125,
+            "rss_last_MiB": 35.14453125,
+            "rss_high_water_MiB": 35.14453125,
+            "cpu_mean_percent_one_core": 0.006692584807613799
+          },
+          "claude-call-89": {
+            "rss_first_MiB": 34.28515625,
+            "rss_peak_sampled_MiB": 34.5625,
+            "rss_last_MiB": 34.5625,
+            "rss_high_water_MiB": 34.5625,
+            "cpu_mean_percent_one_core": 0.0055771540063448335
+          },
+          "claude-network": {
+            "rss_first_MiB": 35.99609375,
+            "rss_peak_sampled_MiB": 37.6953125,
+            "rss_last_MiB": 37.6953125,
+            "rss_high_water_MiB": 37.6953125,
+            "cpu_mean_percent_one_core": 0.26519367300169683
+          },
+          "claude-worker": {
+            "rss_first_MiB": 46.0234375,
+            "rss_peak_sampled_MiB": 46.15234375,
+            "rss_last_MiB": 41.6953125,
+            "rss_high_water_MiB": 46.15234375,
+            "cpu_mean_percent_one_core": 0.011433165713006909
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 24.25,
+            "rss_peak_sampled_MiB": 24.3671875,
+            "rss_last_MiB": 24.3671875,
+            "rss_high_water_MiB": 24.3671875,
+            "cpu_mean_percent_one_core": 0.04405951665012417
+          }
+        },
+        "kernel_memory_peak_MiB": 122.8125,
+        "cpu_mean_percent_one_core": 0.6627865560520272,
+        "cpu_peak_interval_percent_one_core": 1.1584085261922554
+      },
+      "cooldown": {
+        "sample_count": 13,
+        "memory_current_peak_MiB": 61.41796875,
+        "memory_current_first_MiB": 61.28515625,
+        "memory_current_last_MiB": 60.29296875,
+        "processes": {
+          "claude-network": {
+            "rss_first_MiB": 37.6953125,
+            "rss_peak_sampled_MiB": 37.6953125,
+            "rss_last_MiB": 37.6953125,
+            "rss_high_water_MiB": 37.6953125,
+            "cpu_mean_percent_one_core": 0.2870811385402925
+          },
+          "claude-worker": {
+            "rss_first_MiB": 41.765625,
+            "rss_peak_sampled_MiB": 41.80078125,
+            "rss_last_MiB": 40.70703125,
+            "rss_high_water_MiB": 46.0,
+            "cpu_mean_percent_one_core": 0.008202318244008373
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 23.87890625,
+            "rss_peak_sampled_MiB": 23.87890625,
+            "rss_last_MiB": 23.87890625,
+            "rss_high_water_MiB": 24.125,
+            "cpu_mean_percent_one_core": 0.03280927297603349
+          }
+        },
+        "kernel_memory_peak_MiB": 122.8125,
+        "cpu_mean_percent_one_core": 0.6530882641517317,
+        "cpu_peak_interval_percent_one_core": 0.69420951840207
+      },
+      "last_memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    "central": {
+      "baseline": {
+        "sample_count": 4,
+        "memory_current_peak_MiB": 49.8671875,
+        "memory_current_first_MiB": 49.61328125,
+        "memory_current_last_MiB": 49.8671875,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 69.234375,
+            "rss_peak_sampled_MiB": 69.41015625,
+            "rss_last_MiB": 69.41015625,
+            "rss_high_water_MiB": 69.41015625,
+            "cpu_mean_percent_one_core": 0.03324498422931511
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.3515625,
+            "rss_peak_sampled_MiB": 6.3515625,
+            "rss_last_MiB": 6.3515625,
+            "rss_high_water_MiB": 6.3515625,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 27.18359375,
+            "rss_peak_sampled_MiB": 27.1875,
+            "rss_last_MiB": 27.1875,
+            "rss_high_water_MiB": 27.1875,
+            "cpu_mean_percent_one_core": 0.3324498422931517
+          }
+        },
+        "kernel_memory_peak_MiB": 53.40625,
+        "cpu_mean_percent_one_core": 0.5708961671794919,
+        "cpu_peak_interval_percent_one_core": 0.7069062092973708
+      },
+      "tasks": {
+        "sample_count": 354,
+        "memory_current_peak_MiB": 90.546875,
+        "memory_current_first_MiB": 90.3359375,
+        "memory_current_last_MiB": 87.1015625,
+        "processes": {
+          "broker-docker-123": {
+            "rss_first_MiB": 27.546875,
+            "rss_peak_sampled_MiB": 28.1875,
+            "rss_last_MiB": 27.81640625,
+            "rss_high_water_MiB": 28.1875,
+            "cpu_mean_percent_one_core": 0.0050194409664230865
+          },
+          "broker-docker-130": {
+            "rss_first_MiB": 27.1640625,
+            "rss_peak_sampled_MiB": 28.1015625,
+            "rss_last_MiB": 27.84375,
+            "rss_high_water_MiB": 28.1015625,
+            "cpu_mean_percent_one_core": 0.0033462939776153907
+          },
+          "broker-docker-137": {
+            "rss_first_MiB": 27.265625,
+            "rss_peak_sampled_MiB": 27.97265625,
+            "rss_last_MiB": 27.8359375,
+            "rss_high_water_MiB": 28.0,
+            "cpu_mean_percent_one_core": 0.0033462939776153907
+          },
+          "central": {
+            "rss_first_MiB": 78.5078125,
+            "rss_peak_sampled_MiB": 78.5625,
+            "rss_last_MiB": 74.34375,
+            "rss_high_water_MiB": 78.5625,
+            "cpu_mean_percent_one_core": 0.06357958557469244
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.55078125,
+            "rss_peak_sampled_MiB": 6.5546875,
+            "rss_last_MiB": 6.5546875,
+            "rss_high_water_MiB": 6.5546875,
+            "cpu_mean_percent_one_core": 0.0027885783146794924
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 32.19921875,
+            "rss_peak_sampled_MiB": 32.77734375,
+            "rss_last_MiB": 32.77734375,
+            "rss_high_water_MiB": 32.77734375,
+            "cpu_mean_percent_one_core": 0.8502375281457774
+          }
+        },
+        "kernel_memory_peak_MiB": 90.546875,
+        "cpu_mean_percent_one_core": 1.1439515105851816,
+        "cpu_peak_interval_percent_one_core": 1.520593279257529
+      },
+      "cooldown": {
+        "sample_count": 13,
+        "memory_current_peak_MiB": 69.83203125,
+        "memory_current_first_MiB": 69.6953125,
+        "memory_current_last_MiB": 56.609375,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 83.9375,
+            "rss_peak_sampled_MiB": 83.9375,
+            "rss_last_MiB": 70.90234375,
+            "rss_high_water_MiB": 85.359375,
+            "cpu_mean_percent_one_core": 0.0984268451613184
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.62109375,
+            "rss_peak_sampled_MiB": 6.68359375,
+            "rss_last_MiB": 6.68359375,
+            "rss_high_water_MiB": 6.68359375,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 33.90234375,
+            "rss_peak_sampled_MiB": 33.90234375,
+            "rss_last_MiB": 33.87109375,
+            "rss_high_water_MiB": 34.12109375,
+            "cpu_mean_percent_one_core": 0.10662908225809403
+          }
+        },
+        "kernel_memory_peak_MiB": 94.0390625,
+        "cpu_mean_percent_one_core": 0.44125410864786746,
+        "cpu_peak_interval_percent_one_core": 1.2444816717255205
+      },
+      "last_memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  },
+  "cases": {
+    "claude-http-active": {
+      "provider": "claude",
+      "case": "http-active",
+      "started_at": 1796132402.13742,
+      "status": 200,
+      "bytes": 414814,
+      "sha256": "83007040933eb5565b7bcf02647c247c2e64c611f362f0942bf4e09705a64ebc",
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.133
+    },
+    "claude-http-silent": {
+      "provider": "claude",
+      "case": "http-silent",
+      "started_at": 1796132402.137525,
+      "status": 200,
+      "bytes": 747,
+      "sha256": "1a210d1db8bb6adc5550d2ab82b67958c22bdb0e167da1db7477bab09e9b9caa",
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.129
+    },
+    "claude-http-late": {
+      "provider": "claude",
+      "case": "http-late",
+      "started_at": 1796132402.1376088,
+      "status": 200,
+      "bytes": 213,
+      "sha256": "940e1e40be31bd9c18fefab10e7e7cdeb266c52c03aa07573feeff7b4ed06c66",
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.146
+    },
+    "codex-http-active": {
+      "provider": "codex",
+      "case": "http-active",
+      "started_at": 1796132402.137677,
+      "status": 200,
+      "bytes": 798781,
+      "sha256": "a4ba0be225aa682d81c62633602ce203248cce60a3b5aa2dbfdbc1360071c10d",
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.045
+    },
+    "codex-http-silent": {
+      "provider": "codex",
+      "case": "http-silent",
+      "started_at": 1796132402.1380086,
+      "status": 200,
+      "bytes": 610,
+      "sha256": "322e58d4421da676f99662d89683ac1832fd1e91ac826daff914a3b65f06001c",
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.037
+    },
+    "codex-http-late": {
+      "provider": "codex",
+      "case": "http-late",
+      "started_at": 1796132402.138753,
+      "status": 200,
+      "bytes": 354,
+      "sha256": "6285f6f861e0ace327a04bce57e2cdb9ba4863e5b84141bd63d74d260c45e8b9",
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.042
+    },
+    "codex-ws-active": {
+      "provider": "codex",
+      "case": "ws-active",
+      "started_at": 1796132402.1390727,
+      "status": 101,
+      "bytes": 783532,
+      "events": 363,
+      "terminal": true,
+      "state": "passed",
+      "elapsed_seconds": 3605.095
+    },
+    "codex-ws-silent": {
+      "provider": "codex",
+      "case": "ws-silent",
+      "started_at": 1796132402.1402674,
+      "state": "failed",
+      "error": "",
+      "elapsed_seconds": 300.078
+    }
+  },
+  "claude_receipts": [
+    {
+      "owner": "A",
+      "state": "completed",
+      "status": 200,
+      "response": "940e1e40be31bd9c18fefab10e7e7cdeb266c52c03aa07573feeff7b4ed06c66",
+      "input_sha256": "0b2fd9bfdaf2754c29cb91378e47c45b4d6d4ca46897702010bca30d28ce89b3",
+      "ingress_sha256": "0b2fd9bfdaf2754c29cb91378e47c45b4d6d4ca46897702010bca30d28ce89b3",
+      "started": 1796132370,
+      "finished": 1796132370,
+      "stop_reason": null
+    },
+    {
+      "owner": "A",
+      "state": "completed",
+      "status": 200,
+      "response": "83007040933eb5565b7bcf02647c247c2e64c611f362f0942bf4e09705a64ebc",
+      "input_sha256": "f998a247cc5f6a44ef05ee64991d040b5f59e3e0dcef83aac901161bdf246bda",
+      "ingress_sha256": "f998a247cc5f6a44ef05ee64991d040b5f59e3e0dcef83aac901161bdf246bda",
+      "started": 1796132402,
+      "finished": 1796136007,
+      "stop_reason": null
+    },
+    {
+      "owner": "A",
+      "state": "completed",
+      "status": 200,
+      "response": "1a210d1db8bb6adc5550d2ab82b67958c22bdb0e167da1db7477bab09e9b9caa",
+      "input_sha256": "e1af84893322b37e0abecde1447f3b4e522330763f76449ed1761ec35153164a",
+      "ingress_sha256": "e1af84893322b37e0abecde1447f3b4e522330763f76449ed1761ec35153164a",
+      "started": 1796132402,
+      "finished": 1796136007,
+      "stop_reason": null
+    },
+    {
+      "owner": "A",
+      "state": "completed",
+      "status": 200,
+      "response": "940e1e40be31bd9c18fefab10e7e7cdeb266c52c03aa07573feeff7b4ed06c66",
+      "input_sha256": "207aaab7b5dce62fb0a5c551668fe47003aeebdc6d410a169fa58e724eb74f41",
+      "ingress_sha256": "207aaab7b5dce62fb0a5c551668fe47003aeebdc6d410a169fa58e724eb74f41",
+      "started": 1796132402,
+      "finished": 1796136007,
+      "stop_reason": null
+    }
+  ],
+  "upstream_events": {
+    "claude": [
+      {
+        "time": 1796132368.174568,
+        "kind": "socks",
+        "host": "api.ipify.org",
+        "port": 443
+      },
+      {
+        "time": 1796132368.1785207,
+        "kind": "socks",
+        "host": "ipwho.is",
+        "port": 443
+      },
+      {
+        "time": 1796132370.8667486,
+        "kind": "socks",
+        "host": "api.anthropic.com",
+        "port": 443
+      },
+      {
+        "time": 1796132370.8685484,
+        "kind": "start",
+        "provider": "claude",
+        "case": "smoke",
+        "stream": false
+      },
+      {
+        "time": 1796132370.8687704,
+        "kind": "complete",
+        "provider": "claude",
+        "case": "smoke",
+        "duration": 0.0002251670230180025,
+        "chunks": 0
+      },
+      {
+        "time": 1796132402.2291608,
+        "kind": "socks",
+        "host": "api.anthropic.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.2323709,
+        "kind": "start",
+        "provider": "claude",
+        "case": "http-late",
+        "stream": false
+      },
+      {
+        "time": 1796132402.2348957,
+        "kind": "socks",
+        "host": "api.anthropic.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.2374284,
+        "kind": "socks",
+        "host": "api.anthropic.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.23817,
+        "kind": "start",
+        "provider": "claude",
+        "case": "http-silent",
+        "stream": true
+      },
+      {
+        "time": 1796132402.2396595,
+        "kind": "start",
+        "provider": "claude",
+        "case": "http-active",
+        "stream": true
+      },
+      {
+        "time": 1796136007.2350464,
+        "kind": "complete",
+        "provider": "claude",
+        "case": "http-late",
+        "duration": 3605.0026124180295,
+        "chunks": 0
+      },
+      {
+        "time": 1796136007.238849,
+        "kind": "complete",
+        "provider": "claude",
+        "case": "http-silent",
+        "duration": 3605.0006764710415,
+        "chunks": 0
+      },
+      {
+        "time": 1796136007.2412324,
+        "kind": "complete",
+        "provider": "claude",
+        "case": "http-active",
+        "duration": 3605.001571877976,
+        "chunks": 361
+      }
+    ],
+    "central": [
+      {
+        "time": 1796132370.6993868,
+        "kind": "socks",
+        "host": "auth.openai.com",
+        "port": 443
+      },
+      {
+        "time": 1796132370.9297523,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796132370.9318328,
+        "kind": "start",
+        "provider": "codex",
+        "case": "smoke",
+        "stream": true
+      },
+      {
+        "time": 1796132370.9320521,
+        "kind": "complete",
+        "provider": "codex",
+        "case": "smoke",
+        "duration": 0.00021970993839204311,
+        "chunks": 0
+      },
+      {
+        "time": 1796132402.1430585,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.1434793,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.1546834,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.155659,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.157199,
+        "kind": "socks",
+        "host": "chatgpt.com",
+        "port": 443
+      },
+      {
+        "time": 1796132402.1580274,
+        "kind": "start",
+        "provider": "codex",
+        "case": "http-active",
+        "stream": true
+      },
+      {
+        "time": 1796132402.162516,
+        "kind": "start",
+        "provider": "codex",
+        "case": "http-late",
+        "stream": true
+      },
+      {
+        "time": 1796132402.166341,
+        "kind": "start",
+        "provider": "codex",
+        "case": "http-silent",
+        "stream": true
+      },
+      {
+        "time": 1796132402.2124715,
+        "kind": "start",
+        "transport": "websocket",
+        "case": "ws-active"
+      },
+      {
+        "time": 1796132402.2161267,
+        "kind": "start",
+        "transport": "websocket",
+        "case": "ws-silent"
+      },
+      {
+        "time": 1796136007.1629744,
+        "kind": "complete",
+        "provider": "codex",
+        "case": "http-active",
+        "duration": 3605.006735468982,
+        "chunks": 361
+      },
+      {
+        "time": 1796136007.1688464,
+        "kind": "complete",
+        "provider": "codex",
+        "case": "http-late",
+        "duration": 3605.002157312003,
+        "chunks": 0
+      },
+      {
+        "time": 1796136007.1698952,
+        "kind": "complete",
+        "provider": "codex",
+        "case": "http-silent",
+        "duration": 3605.0022734990343,
+        "chunks": 0
+      },
+      {
+        "time": 1796136007.22377,
+        "kind": "complete",
+        "case": "ws-silent",
+        "duration": 3605.0074525050586,
+        "chunks": 0
+      },
+      {
+        "time": 1796136007.2257998,
+        "kind": "complete",
+        "case": "ws-active",
+        "duration": 3605.011235270067,
+        "chunks": 361
+      }
+    ]
+  }
+}

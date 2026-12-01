@@ -22,10 +22,25 @@ class BuildReviewTests(unittest.TestCase):
                 self.assertEqual(report['verification_status'],'pending')
                 self.assertEqual(set(report['groups']),{'oauth_headers','go_executor_headers','cc_version'})
                 self.assertTrue(report['reminder_triggered'])
+                self.assertEqual(set(report['mandatory_checks']),{'model_overrides','oauth_exchange_refresh','profile_roles','usage','final_transport','cc_version'})
+                self.assertTrue(all(x['status']=='pending' for x in report['mandatory_checks'].values()))
+                for item in report['mandatory_checks'].values():
+                    self.assertTrue(all(p in report['input_sha256'] for p in item['files']))
             self.assertEqual(output.getvalue().count('[打包必查]'),2)
             source.write_text('changed fictional input')
             with contextlib.redirect_stdout(io.StringIO()):third=build_inputs.remind_linked_review(root,'fixture')
             self.assertNotEqual(first['input_sha256'][str(source.relative_to(root))],third['input_sha256'][str(source.relative_to(root))])
+
+    def test_merge_upgrade_push_entrypoints_only_record_review(self):
+        for entry in ['merge','upgrade','push']:
+            with self.subTest(entry=entry),patch.object(sys,'argv',['build_inputs.py','--review-entry',entry]), \
+                 patch.object(Path,'mkdir'),patch.object(Path,'write_text') as write, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                runpy.run_path(str(ROOT/'build_inputs.py'),run_name='__main__')
+                record=json.loads(write.call_args.args[0])
+                self.assertEqual(record['entry'],entry)
+                self.assertEqual(record['verification_status'],'pending')
+                self.assertEqual(len(record['mandatory_checks']),6)
 
     def test_all_build_functions_trigger_before_build_work(self):
         for entry,operation in [('build:full',lambda:build.build()),('build:compile-only',lambda:build.build(False)),('build:control-only',build.build_control),('build:capture-only',build.build_capture)]:

@@ -1,0 +1,182 @@
+{
+  "offline_transport_passed": true,
+  "checks": {
+    "direct": {
+      "codex-ws-silent": {
+        "provider": "codex",
+        "case": "ws-silent",
+        "started_at": 1796138543.602206,
+        "status": 101,
+        "bytes": 523,
+        "events": 2,
+        "terminal": true,
+        "state": "passed",
+        "elapsed_seconds": 3605.064
+      }
+    },
+    "newapi": {
+      "ordinary": {
+        "state": "passed",
+        "status": 200,
+        "bytes": 354,
+        "elapsed_seconds": 0.01
+      },
+      "delayed-headers": {
+        "state": "passed",
+        "status": 200,
+        "bytes": 354,
+        "elapsed_seconds": 3605.079
+      },
+      "stream-silent": {
+        "state": "passed",
+        "status": 200,
+        "bytes": 609,
+        "elapsed_seconds": 3605.09
+      },
+      "websocket-silent": {
+        "state": "passed",
+        "events": 2,
+        "elapsed_seconds": 3605.137
+      },
+      "cancel": {
+        "state": "passed",
+        "upstream_disconnected": true
+      },
+      "429-error": {
+        "state": "passed",
+        "status": 429,
+        "message_preserved": true,
+        "raw_bytes_equal_required": false
+      }
+    }
+  },
+  "direct_resource_summary": {
+    "central": {
+      "baseline": {
+        "sample_count": 2,
+        "memory_current_peak_MiB": 48.62109375,
+        "memory_current_first_MiB": 48.62109375,
+        "memory_current_last_MiB": 48.48046875,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 68.609375,
+            "rss_peak_sampled_MiB": 68.609375,
+            "rss_last_MiB": 68.609375,
+            "rss_high_water_MiB": 68.609375,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.34375,
+            "rss_peak_sampled_MiB": 6.34375,
+            "rss_last_MiB": 6.34375,
+            "rss_high_water_MiB": 6.34375,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 26.6796875,
+            "rss_peak_sampled_MiB": 26.6796875,
+            "rss_last_MiB": 26.6796875,
+            "rss_high_water_MiB": 26.6796875,
+            "cpu_mean_percent_one_core": 0.29812758314975757
+          }
+        },
+        "kernel_memory_peak_MiB": 48.62109375,
+        "cpu_mean_percent_one_core": 0.4964818018053963,
+        "cpu_peak_interval_percent_one_core": 0.4964818018053963
+      },
+      "tasks": {
+        "sample_count": 357,
+        "memory_current_peak_MiB": 50.47265625,
+        "memory_current_first_MiB": 50.359375,
+        "memory_current_last_MiB": 47.9375,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 70.67578125,
+            "rss_peak_sampled_MiB": 70.796875,
+            "rss_last_MiB": 68.5703125,
+            "rss_high_water_MiB": 70.796875,
+            "cpu_mean_percent_one_core": 0.006680605594028608
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.37890625,
+            "rss_peak_sampled_MiB": 6.37890625,
+            "rss_last_MiB": 6.37890625,
+            "rss_high_water_MiB": 6.37890625,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 27.2734375,
+            "rss_peak_sampled_MiB": 27.2734375,
+            "rss_last_MiB": 27.2734375,
+            "rss_high_water_MiB": 27.2734375,
+            "cpu_mean_percent_one_core": 0.05066125908805027
+          }
+        },
+        "kernel_memory_peak_MiB": 50.4765625,
+        "cpu_mean_percent_one_core": 0.33829169883057797,
+        "cpu_peak_interval_percent_one_core": 0.4991977123318361
+      },
+      "cooldown": {
+        "sample_count": 13,
+        "memory_current_peak_MiB": 47.80859375,
+        "memory_current_first_MiB": 47.7421875,
+        "memory_current_last_MiB": 46.9375,
+        "processes": {
+          "central": {
+            "rss_first_MiB": 68.578125,
+            "rss_peak_sampled_MiB": 68.58203125,
+            "rss_last_MiB": 67.86328125,
+            "rss_high_water_MiB": 70.5,
+            "cpu_mean_percent_one_core": 0.016518583773995666
+          },
+          "codex-bridge": {
+            "rss_first_MiB": 6.3828125,
+            "rss_peak_sampled_MiB": 6.3828125,
+            "rss_last_MiB": 6.3828125,
+            "rss_high_water_MiB": 6.3828125,
+            "cpu_mean_percent_one_core": 0.0
+          },
+          "fixture-and-broker": {
+            "rss_first_MiB": 27.03125,
+            "rss_peak_sampled_MiB": 27.03125,
+            "rss_last_MiB": 27.01171875,
+            "rss_high_water_MiB": 27.09765625,
+            "cpu_mean_percent_one_core": 0.024777875660993567
+          }
+        },
+        "kernel_memory_peak_MiB": 50.4765625,
+        "cpu_mean_percent_one_core": 0.31902175656880144,
+        "cpu_peak_interval_percent_one_core": 0.43995357279094205
+      },
+      "last_memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  },
+  "newapi_test_container_resources": {
+    "memory_peak_MiB": 116.984375,
+    "memory_last_MiB": 86.13671875,
+    "cpu_mean_percent_one_core": 0.7172977112192571,
+    "memory_events": {
+      "low": "0",
+      "high": "0",
+      "max": "0",
+      "oom": "0",
+      "oom_kill": "0",
+      "oom_group_kill": "0"
+    }
+  },
+  "temporary_containers_removed": {
+    "cpa-long-1796138530-central": true,
+    "cpa-newapi-codex-1796141000": true
+  },
+  "real_codex_validation": "deferred_by_user",
+  "production_changed": false,
+  "evidence_direct": "evidence/cpa-long-1796138530",
+  "evidence_newapi": "evidence/cpa-newapi-codex-1796141000"
+}

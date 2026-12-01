@@ -1,0 +1,27 @@
+{
+  "claude": {
+    "image": "sha256:0553d442bb2c697b36d4a02ce68c5d388789e8d989ee4cee1349601a99567a82",
+    "network_mode": "none",
+    "mounts": [],
+    "memory_limit": 1073741824,
+    "nano_cpus": 2000000000
+  },
+  "central": {
+    "image": "sha256:0553d442bb2c697b36d4a02ce68c5d388789e8d989ee4cee1349601a99567a82",
+    "network_mode": "none",
+    "mounts": [
+      {
+        "source": "/usr/bin/docker",
+        "destination": "/usr/bin/docker",
+        "rw": false
+      },
+      {
+        "source": "/var/run/docker.sock",
+        "destination": "/var/run/docker.sock",
+        "rw": true
+      }
+    ],
+    "memory_limit": 1073741824,
+    "nano_cpus": 2000000000
+  }
+}

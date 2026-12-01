@@ -1,0 +1,8 @@
+{
+  "cpu": "Apple M4 Pro",
+  "host_memory_bytes": 25769803776,
+  "host_logical_cpus": 12,
+  "docker_vcpus": 2,
+  "docker_memory_bytes": 3040780288,
+  "docker_architecture": "aarch64"
+}
