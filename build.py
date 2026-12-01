@@ -75,6 +75,21 @@ def build_capture():
  manifest.update(candidate=VERSION,ui_revision='accounts-ui24',capture_export_version=2,capture_patch_bases=prior,images={k:info[k] for k in manifest['images']})
  (ROOT/'release-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
  print('Capture package complete; existing Go binaries and runtime environment retained.',flush=True)
+def build_central(arch, output):
+ """Compile only the management/dispatch binary, preserving workers and images."""
+ from build_inputs import remind_linked_review,verify_source
+ remind_linked_review(ROOT,'build:central-only');verify_source(ROOT);check_overrides()
+ output=Path(output).resolve()
+ if output.is_relative_to(ROOT):raise ValueError('central_output_must_be_outside_checkout')
+ output.parent.mkdir(parents=True,exist_ok=True)
+ mapping=json.loads((ROOT/'overlay-inputs.json').read_text())
+ env=dict(os.environ,GOROOT=str(TOOL/'go'),GOMODCACHE=str(TOOL/'modules'),GOCACHE=str(Path(tempfile.gettempdir())/'cpa-linux-candidate-cache'),GOOS='linux',GOARCH=arch,CGO_ENABLED='0',GOTOOLCHAIN='local',GOENV='off',GOPROXY='off',GOSUMDB='off',GOFLAGS='',GOWORK='off')
+ with tempfile.TemporaryDirectory(prefix='cpa-central-build-') as folder:
+  overlay=Path(folder)/'overlay.json'
+  overlay.write_text(json.dumps({'Replace':{str(SOURCE/k):str(ROOT/v) for k,v in mapping.items()}}))
+  run([str(TOOL/'go/bin/go'),'build','-mod=readonly','-p','2','-overlay',str(overlay),'-ldflags','-s -w -X main.Version=8.1.1-container-native7','-o',str(output),'./cmd/server'],env,SOURCE)
+ print(json.dumps({'central_binary':str(output),'sha256':digest(output),'architecture':arch,'worker_or_image_rebuilt':False}),flush=True)
+
 def build(images=True, runtime_base=None, fixture_base=None, arch="arm64"):
  if arch not in ("arm64","amd64"):raise ValueError("unsupported_target_architecture")
  from build_inputs import remind_linked_review
@@ -211,6 +226,8 @@ def build_portable(base, arch):
 if __name__=='__main__':
  if '--worker-image-patch' in sys.argv:
   p=argparse.ArgumentParser();p.add_argument('--worker-image-patch',action='store_true');p.add_argument('--base',required=True);p.add_argument('--arch',choices=['arm64','amd64'],required=True);a=p.parse_args();build_worker_patch(a.base,a.arch);raise SystemExit(0)
+ if '--central-only' in sys.argv:
+  p=argparse.ArgumentParser();p.add_argument('--central-only',action='store_true');p.add_argument('--arch',choices=['arm64','amd64'],required=True);p.add_argument('--output',required=True);a=p.parse_args();build_central(a.arch,a.output);raise SystemExit(0)
  if '--portable-runtime' in sys.argv:
   p=argparse.ArgumentParser();p.add_argument('--portable-runtime',action='store_true');p.add_argument('--base',required=True);p.add_argument('--arch',choices=['arm64','amd64'],required=True);a=p.parse_args();build_portable(a.base,a.arch);raise SystemExit(0)
  if '--transfer-only' in sys.argv:build_transfer();raise SystemExit(0)
